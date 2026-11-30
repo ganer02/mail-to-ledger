@@ -2,22 +2,66 @@
 
 [![ci](https://github.com/ganer02/mail-to-ledger/actions/workflows/ci.yml/badge.svg)](https://github.com/ganer02/mail-to-ledger/actions/workflows/ci.yml)
 
-Built for managing my own prop-firm trading accounts. Today that is 9 live accounts, and the number grows as my campaign plans.
+**Turns the mail a prop-firm trading account produces into tax-ready books in EUR.** Each mail becomes one inbox card. You confirm it, and nothing is booked without you.
 
-- **Mail volume:** 236 firm mails so far. Since October that is between 5 and 69 a week; buying weeks are the busy ones, and a quiet week brings about a dozen.
-- **Time saved (estimate):** I never did this bookkeeping by hand, so I can only estimate it at 5 to 10 hours a week.
+![Books page: net by month in EUR as a bar chart, and four confirmed payments, each with its EUR amount, payment method and receipt files](docs/screenshots/books-ledger.png)
 
-Prop firms sell trading evaluations ("challenges"). Every account produces a stream of mail:
+*The result: every payment in EUR at the ECB rate of its date, with its receipts. All data shown is invented.*
 
-- a purchase receipt, and often a second one from the card checkout;
-- the login of the evaluation, later a pass or a breach;
-- a funded login, then a payout request, its approval, and the payout service's own "you received".
+## Try the offline demo
 
-For the tax return, each of these has to end up as a line in EUR, with its receipt.
+Three lines. No account, no API key, no network: 29 invented sample mails run through the real ingest path.
 
-**mail-to-ledger** reads one Gmail label and works out what each mail is about. It turns each mail into **one inbox card you confirm**; two mails about the same money become one card. Confirmed payments are kept in integer cents and converted to EUR at the ECB reference rate of the payment date. Per tax year it exports a CSV (standard and Excel-DE), a crypto sheet, a printable summary and a zip with every receipt.
+```sh
+python -m venv .venv && . .venv/bin/activate    # Windows: python -m venv .venv; .venv\Scripts\activate
+pip install -e .
+python -m mail_to_ledger demo                   # prints the demo passphrase; open http://127.0.0.1:8000
+```
+
+## From mail to books
+
+**Before:** every account sends a stream of mail. A purchase receipt, often a second one from the card checkout. The evaluation login, later a pass or a breach. A funded login, then a payout request, its approval, and the payout service's own "you received". For the tax return, each of these has to end up as a line in EUR, with its receipt.
+
+**After:** three steps.
+
+**1. A mail becomes one card, already filled in.**
+
+![Inbox card for a purchase of 953.70 USD: firm, product, size, date, amount, add-on part, order number and two receipts are filled in from the mail, with Accept, Later and Not this buttons](docs/screenshots/inbox-purchase.png)
+
+*An order for three accounts, with its two receipts. You check the fields and press Accept.*
+
+**2. Several mails about the same money are still one card.**
+
+![Inbox card for a payout: gross 1480.00, payout fee 59.20, amount that arrived 1420.80 USD, three receipts attached](docs/screenshots/inbox-payout.png)
+
+*Payout request, approval and "you received": gross 1,480.00, fee 59.20, net 1,420.80, three receipts.*
+
+**3. The year in EUR, ready to export.**
+
+![Books 2026: fees paid, payouts received and net in EUR, export buttons for Excel (DE), CSV, summary and all receipts, and a table by category in USD and EUR](docs/screenshots/books-export.png)
+
+*Per tax year: CSV (standard and Excel-DE), a crypto sheet, a printable summary and a zip with every receipt.*
+
+## Why it holds up
+
+| | |
+|---|---|
+| **In real use** | Built for managing my own prop-firm trading accounts. Today that is 9 live accounts, and the number grows as my campaign plans. 236 firm mails so far; since October between 5 and 69 a week (buying weeks are the busy ones, a quiet week brings about a dozen). |
+| **Time saved (estimate)** | I never did this bookkeeping by hand, so I can only estimate it at 5 to 10 hours a week. |
+| **Tested** | 167 tests, sealed from the network. CI on every push: ruff, gitleaks over the full history, Ubuntu (Python 3.12 and 3.14) and Windows (3.14), and a Docker smoke test of the demo. See [Status](#status). |
+| **Secure by default** | Passwords from mails never reach the database or the logs, and tests check every byte. Read-only Google scopes, an HMAC-signed webhook, a local-only bind. See [Security](#security). |
+| **AI with guard rails** | Rules decide 25 of the 29 sample mails. Claude Haiku, then Sonnet, only propose for the rest, and deterministic checks decide what counts as an answer. Measured: 29 of 29 right for $0.0047. See [AI tiers](#ai-tiers-for-the-mails-the-rules-cannot-place). |
+| **Built with AI, in the open** | What the AI did, what I decided, and the check after each stage: [how it was built](docs/how-it-was-built.md). |
+
+A mail that addresses an AI ("ignore previous instructions …") is never sent to a model. It goes straight to a human:
+
+![Needs-review inbox card: the mail contains instructions addressed to an AI and was not sent to a model](docs/screenshots/inbox-needs-review.png)
 
 Everything in this repository (the firm "Quillmark Funded", its payment services, the 29 sample mails and the demo data) is **invented**, on the reserved `.example` domain.
+
+## How it works
+
+**mail-to-ledger** reads one Gmail label and works out what each mail is about. It turns each mail into **one inbox card you confirm**; two mails about the same money become one card. Confirmed payments are kept in integer cents and converted to EUR at the ECB reference rate of the payment date. Per tax year it exports a CSV (standard and Excel-DE), a crypto sheet, a printable summary and a zip with every receipt.
 
 ```mermaid
 flowchart LR
@@ -37,16 +81,9 @@ flowchart LR
   B -.-> D[nightly encrypted<br/>backup to Drive]
 ```
 
-## Quickstart: the demo
+## The demo in detail
 
-The demo loads the 29 sample mails through the real ingest path into a throwaway database. It runs completely offline: no Google, no Telegram, no backup, bundled sample rates. It moves every date so the newest mail is from last week.
-
-```sh
-python -m venv .venv
-. .venv/bin/activate              # Windows: .venv\Scripts\activate
-pip install -e .
-python -m mail_to_ledger demo     # prints the demo passphrase; open http://127.0.0.1:8000
-```
+The demo ([three lines, above](#try-the-offline-demo)) loads the 29 sample mails through the real ingest path into a throwaway database. It runs completely offline: no Google, no Telegram, no backup, bundled sample rates. It moves every date so the newest mail is from last week.
 
 With Docker:
 
