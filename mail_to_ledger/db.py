@@ -105,6 +105,12 @@ MIGRATIONS: list[str] = [
         problems_json TEXT, result_json TEXT, error TEXT);
     CREATE INDEX ai_runs_gmail ON ai_runs(gmail_id);
     """,
+    # ── 3: the webhook inbox. One row per accepted POST: its signature (replay guard) and what it became ─────────
+    """
+    CREATE TABLE webhook_events (id INTEGER PRIMARY KEY, at TEXT, signature_sha TEXT NOT NULL UNIQUE, message_id TEXT,
+        source_ref TEXT, content_type TEXT, bytes INTEGER, result TEXT);
+    CREATE INDEX webhook_events_message ON webhook_events(message_id);
+    """,
 ]
 
 

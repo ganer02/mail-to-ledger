@@ -5,6 +5,10 @@ anything else reaches it. Only requests for a known Host are served: localhost, 
 `M2L_ALLOWED_HOSTS` (comma-separated; an entry starting with a dot allows that suffix). Everything except /healthz and
 the login needs a session. Requests that change something must carry the header `X-M2L: 1`, which a cross-site form
 cannot send; with a SameSite=Strict cookie that closes CSRF.
+
+DELIBERATE EXCEPTIONS for the webhook inbox, `/api/hooks/` (mail_to_ledger/webhook.py): no session and no `X-M2L`
+header, because every request there carries an HMAC signature over its body and a fresh timestamp instead. The host
+check still applies; `M2L_WEBHOOK_HOSTS` adds host names accepted for that path only.
 """
 from __future__ import annotations
 
@@ -19,7 +23,8 @@ from . import auth, paths
 from . import db as DB
 
 STARTED_AT = time.time()
-OPEN_PATHS = ("/healthz", "/api/login", "/api/session", "/login", "/static/", "/favicon.ico")
+OPEN_PATHS = ("/healthz", "/api/login", "/api/session", "/login", "/static/", "/favicon.ico", "/api/hooks/")
+HOOK_PREFIX = "/api/hooks/"
 
 
 def host_of(header: str) -> str:
@@ -55,6 +60,7 @@ def create_app() -> FastAPI:
 
     app = FastAPI(title="Mail to ledger", docs_url=None, redoc_url=None, openapi_url=None, lifespan=lifespan)
     allowed_hosts = {h.strip().lower() for h in (os.environ.get("M2L_ALLOWED_HOSTS") or "").split(",") if h.strip()}
+    hook_hosts = {h.strip().lower() for h in (os.environ.get("M2L_WEBHOOK_HOSTS") or "").split(",") if h.strip()}
 
     @app.middleware("http")
     async def guard(request: Request, call_next):
@@ -70,9 +76,10 @@ def create_app() -> FastAPI:
         return resp
 
     async def _check(request: Request):
-        if not host_allowed(host_of(request.headers.get("host") or ""), allowed_hosts):
-            return PlainTextResponse("unknown host", status_code=421)
         path = request.url.path
+        allowed = allowed_hosts | hook_hosts if path.startswith(HOOK_PREFIX) else allowed_hosts
+        if not host_allowed(host_of(request.headers.get("host") or ""), allowed):
+            return PlainTextResponse("unknown host", status_code=421)
         if any(path == p or (p.endswith("/") and path.startswith(p)) for p in OPEN_PATHS):
             return None
         token = request.cookies.get(auth.COOKIE)
@@ -86,8 +93,8 @@ def create_app() -> FastAPI:
             return JSONResponse({"detail": "missing X-M2L header"}, status_code=403)
         return None
 
-    from .api import alerts_api, books, core, inbox_api, register
-    for mod in (core, register, books, inbox_api, alerts_api):
+    from .api import alerts_api, books, core, hooks, inbox_api, register
+    for mod in (core, register, books, inbox_api, alerts_api, hooks):
         app.include_router(mod.router)
 
     @app.get("/healthz")

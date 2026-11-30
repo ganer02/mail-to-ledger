@@ -90,7 +90,7 @@ def test_describe_and_selftest_never_show_a_value(tmp_path, monkeypatch, keyring
     rows = SECRETS.describe()
     assert {r["name"]: r["source"] for r in rows} == {"google_token": "file", "backup_passphrase": "keyring",
                                                       "telegram_token": "env", "telegram_chat_id": "none",
-                                                      "anthropic_api_key": "none"}
+                                                      "anthropic_api_key": "none", "webhook_secret": "none"}
     assert cli.main(["secrets-selftest"]) == 0
     out = capsys.readouterr().out + json.dumps(rows) + json.dumps(SECRETS.selftest())
     for m in MARKERS:

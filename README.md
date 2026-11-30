@@ -22,6 +22,7 @@ Everything in this repository (the firm "Quillmark Funded", its payment services
 ```mermaid
 flowchart LR
   G[Gmail label<br/>read-only] --> P[parse + redact<br/>passwords]
+  W[webhook inbox<br/>HMAC-signed POST] --> P
   P --> R[rules: generic classifier<br/>+ per-firm parser]
   R --> I[inbox card]
   R -->|cannot place it| H[fast model<br/>Claude Haiku]
@@ -98,8 +99,45 @@ The model's confidence is only a reason to escalate.
 
 `scripts/evaluate_ai.py` measures the tiers on all 29 sample mails, once with the rules and once without them. It reports who decided each mail, how many readings were right, and what it cost. Without `--live` it is a dry run against a stub; numbers from real runs will be added here.
 
+## Webhook inbox
+
+Another tool can hand mails or receipts to the app with `POST /api/hooks/mail`, for example an n8n workflow, a mail server hook or a script. A mail takes the same path as one from Gmail: redaction, rules, AI tiers, inbox card. A receipt (PDF, PNG, JPEG) is stored, with a card asking what it is for.
+
+| Header | Value |
+|---|---|
+| `Content-Type` | `message/rfc822` (a whole raw mail), or `application/pdf`, `image/png`, `image/jpeg` |
+| `X-M2L-Timestamp` | Unix seconds; must be within 5 minutes of the server's clock |
+| `X-M2L-Signature` | `sha256=` + hex HMAC-SHA256 of `"<timestamp>."` followed by the raw body, keyed with `M2L_WEBHOOK_SECRET` |
+| `X-M2L-Filename` | optional, the receipt's file name |
+
+```python
+import hashlib, hmac, time, requests
+body = open("mail.eml", "rb").read()
+ts = int(time.time())
+sig = "sha256=" + hmac.new(SECRET.encode(), f"{ts}.".encode() + body, hashlib.sha256).hexdigest()
+requests.post("http://127.0.0.1:8000/api/hooks/mail", data=body, headers={
+    "Content-Type": "message/rfc822", "X-M2L-Timestamp": str(ts), "X-M2L-Signature": sig})
+```
+
+**Checks**, in order:
+
+1. No secret configured: 404, the endpoint does not exist.
+2. Body over 5 MB: 413.
+3. Stale or future timestamp: 401.
+4. Bad signature (compared in constant time): 401.
+5. A signature seen before: 409.
+6. A mail whose `Message-ID` (or bytes) arrived before: 200 with `"duplicate": true`, no second card. A retrying sender is safe.
+
+**Deliberate exceptions, on this path only:**
+
+- No login session, and no `X-M2L` header: the signature authenticates the sender instead.
+- The host allowlist still applies. `M2L_WEBHOOK_HOSTS` adds host names accepted for this path alone.
+
+`tests/test_webhook.py` pins each of these.
+
 ## Security
 
+- **The webhook inbox** is the one path without a session: every request needs an HMAC signature over its body and a fresh timestamp, and replays are refused (above).
 - **AI calls get the redacted text only**, and the answers pass deterministic checks before they can become a card (above).
 - **Passwords from mails never reach the database or the logs.** A credentials mail may carry a trading password. Every text is redacted before it is stored, and a mail in which a password was found is never kept in raw form. Tests plant passwords in sample mails and check every database byte (main file and WAL), every receipt, every log record and the console.
 - **Read-only Google scopes.** `gmail.readonly` and `drive.file` (only files the app created). The Gmail client is bound to one label in code, refuses every other URL, and drops a mail that lost the label.
@@ -165,6 +203,8 @@ Each secret is read from the first of these that is set: the variable, the file 
 | Backup passphrase | `M2L_BACKUP_PASSPHRASE` |
 | Telegram bot token | `M2L_TELEGRAM_TOKEN` |
 | Telegram chat id | `M2L_TELEGRAM_CHAT_ID` |
+| Anthropic API key (AI tiers) | `M2L_ANTHROPIC_API_KEY` |
+| Webhook secret | `M2L_WEBHOOK_SECRET` |
 
 Other switches:
 
@@ -176,6 +216,7 @@ Other switches:
 | `M2L_GMAIL_LABEL` | `Ledger` | the one label the app reads |
 | `M2L_HOST`, `M2L_PORT` | `127.0.0.1`, `8000` | where `serve` listens |
 | `M2L_ALLOWED_HOSTS` | (none) | host names served besides localhost; `.example.org` allows a suffix |
+| `M2L_WEBHOOK_HOSTS` | (none) | extra host names accepted for `/api/hooks/` only |
 | `M2L_SCHEDULER` | `1` | `0` runs the web app without background jobs |
 | `M2L_KEYRING` | `1` | `0` turns the keyring off (the image does) |
 | `M2L_TELEGRAM_OFF` | (unset) | `1` stops all sending |
@@ -208,6 +249,7 @@ docker compose up -d app
 | `mail_to_ledger/notify/` | alerts, Telegram, the morning digest |
 | `mail_to_ledger/backup/` | encryption, Drive client, nightly job and restore |
 | `mail_to_ledger/secretstore.py` | secrets from the environment, a file or the keyring |
+| `mail_to_ledger/webhook.py`, `api/hooks.py` | the HMAC-signed webhook inbox |
 | `mail_to_ledger/ai/` | the AI tiers: schema, deterministic checks, the fast → strong → review chain |
 | `mail_to_ledger/demo.py`, `samples/` | the offline demo and its invented mails and rates |
 | `mail_to_ledger/app.py`, `api/`, `static/` | FastAPI app and a plain-JS UI |

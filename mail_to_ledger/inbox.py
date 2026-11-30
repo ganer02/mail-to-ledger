@@ -1,6 +1,7 @@
 """The inbox: what the app found and the operator has not yet decided on.
 
-Every email becomes a PROPOSAL with its payload prefilled. Nothing reaches the register or the books until the operator accepts it, possibly after editing the
+Every email (from the Gmail label or the webhook inbox) and every receipt POSTed to the webhook becomes a PROPOSAL
+with its payload prefilled. Nothing reaches the register or the books until the operator accepts it, possibly after editing the
 payload. A proposal is unique per (source, source_ref, kind), so re-reading the same email or the same halt never
 makes a second one.
 """

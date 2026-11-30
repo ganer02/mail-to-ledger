@@ -31,6 +31,7 @@ BACKUP_PASS = "backup_passphrase"
 TELEGRAM_TOKEN = "telegram_token"
 TELEGRAM_CHAT_ID = "telegram_chat_id"
 ANTHROPIC_KEY = "anthropic_api_key"
+WEBHOOK_SECRET = "webhook_secret"
 
 ENV = {
     GOOGLE_TOKEN: "M2L_GOOGLE_TOKEN",
@@ -38,6 +39,7 @@ ENV = {
     TELEGRAM_TOKEN: "M2L_TELEGRAM_TOKEN",
     TELEGRAM_CHAT_ID: "M2L_TELEGRAM_CHAT_ID",
     ANTHROPIC_KEY: "M2L_ANTHROPIC_API_KEY",  # gitleaks:allow (a variable name, not a key)
+    WEBHOOK_SECRET: "M2L_WEBHOOK_SECRET",  # gitleaks:allow (a variable name, not a secret)
 }
 
 

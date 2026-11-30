@@ -112,17 +112,24 @@ def _one(db, g: gmail.LabelBoundGmail, mid: str) -> int:
     if m is None:
         return 0
     try:
-        msg = parse.parse(m["raw"])
-        ex = parsers.refine(msg, heuristics.extract(msg))
-        from .. import ai
-        ex = ai.classify(db, mid, msg, ex)              # only for what the rules could not place; off without a key
-        handle(db, mid, m, msg, ex)
+        process(db, mid, m)
     except Exception as e:                      # one bad mail must not stop the sync
         log.warning("mail %s: %s", mid, e)
         with DB.tx(db):
             db.execute("INSERT OR IGNORE INTO email_messages(gmail_id, thread_id, status, error, fetched_at) "
                        "VALUES (?,?,?,?,?)", (mid, m.get("thread_id"), "error", str(e)[:300], DB.now_utc()))
     return 1
+
+
+def process(db, mid: str, m: dict) -> tuple[Optional[int], dict]:
+    """One raw mail from any source (the Gmail sync, the webhook inbox): parse and redact, classify (rules, then the
+    AI tiers for what they could not place), store, propose. `m` is {raw, thread_id?, internal_ms?}. Returns the
+    proposal id (None for a skipped newsletter) and the extraction."""
+    msg = parse.parse(m["raw"])
+    ex = parsers.refine(msg, heuristics.extract(msg))
+    from .. import ai
+    ex = ai.classify(db, mid, msg, ex)                  # only for what the rules could not place; off without a key
+    return handle(db, mid, m, msg, ex), ex
 
 
 def handle(db, mid: str, m: dict, msg: dict, ex: dict) -> Optional[int]:
