@@ -1,0 +1,102 @@
+{
+  "name": "mail-to-ledger: IMAP to webhook inbox",
+  "nodes": [
+    {
+      "parameters": {
+        "mailbox": "Ledger",
+        "postProcessAction": "read",
+        "format": "raw",
+        "options": {}
+      },
+      "name": "New mail (IMAP)",
+      "type": "n8n-nodes-base.emailReadImap",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "credentials": {
+        "imap": {
+          "name": "IMAP account"
+        }
+      },
+      "notes": "Format RAW: the whole message arrives in `raw` (base64url). Mailbox: the folder your filter puts the firms' mail in."
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "// mail-to-ledger: sign a raw mail for POST /api/hooks/mail.\n//\n// This file is the whole code of the workflow's Code node (mode \"Run Once for Each Item\"). n8n's Email Trigger\n// (IMAP) in format \"RAW\" puts the message into `raw` as a base64url string; this turns it back into bytes, signs\n// \"<timestamp>.\" + the bytes with HMAC-SHA256 and the webhook secret, and hands the bytes on as binary `mail` for\n// the HTTP Request node. tests/test_n8n.py runs the functions below with node and checks the signature against\n// mail_to_ledger.webhook.sign.\n//\n// Self-hosted n8n: allow the built-in module with NODE_FUNCTION_ALLOW_BUILTIN=crypto, and give the secret to the\n// n8n process as M2L_WEBHOOK_SECRET (the Code node reads it from $env).\nconst crypto = require('crypto');\n\nfunction m2lSign(secret, timestamp, body) {\n  const mac = crypto.createHmac('sha256', secret);\n  mac.update(Buffer.concat([Buffer.from(`${timestamp}.`, 'ascii'), body]));\n  return 'sha256=' + mac.digest('hex');\n}\n\nfunction fromBase64url(s) {\n  return Buffer.from(String(s).replace(/-/g, '+').replace(/_/g, '/'), 'base64');\n}\n\nif (typeof $json !== 'undefined') {            // running inside n8n\n  const body = fromBase64url($json.raw);\n  const timestamp = Math.floor(Date.now() / 1000);\n  return {\n    json: { timestamp: String(timestamp), signature: m2lSign($env.M2L_WEBHOOK_SECRET, timestamp, body) },\n    binary: { mail: { data: body.toString('base64'), mimeType: 'message/rfc822', fileName: 'mail.eml' } },\n  };\n}\n\nmodule.exports = { m2lSign, fromBase64url };\n"
+      },
+      "name": "Sign for mail-to-ledger",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        260,
+        0
+      ],
+      "notes": "Same code as examples/n8n/sign.js. Needs NODE_FUNCTION_ALLOW_BUILTIN=crypto and M2L_WEBHOOK_SECRET in the n8n environment."
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://mail-to-ledger:8000/api/hooks/mail",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "message/rfc822"
+            },
+            {
+              "name": "X-M2L-Timestamp",
+              "value": "={{ $json.timestamp }}"
+            },
+            {
+              "name": "X-M2L-Signature",
+              "value": "={{ $json.signature }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "contentType": "binaryData",
+        "inputDataFieldName": "mail",
+        "options": {}
+      },
+      "name": "POST to mail-to-ledger",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        520,
+        0
+      ],
+      "notes": "Body: the binary field `mail` (n8n Binary File). The host must be in M2L_ALLOWED_HOSTS or M2L_WEBHOOK_HOSTS on the mail-to-ledger side."
+    }
+  ],
+  "connections": {
+    "New mail (IMAP)": {
+      "main": [
+        [
+          {
+            "node": "Sign for mail-to-ledger",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sign for mail-to-ledger": {
+      "main": [
+        [
+          {
+            "node": "POST to mail-to-ledger",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

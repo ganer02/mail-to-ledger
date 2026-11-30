@@ -2,6 +2,7 @@
 
   demo                    the app with the invented sample mails, offline, in a demo database (no setup needed)
   serve                   run the web app and the scheduler (one process, one worker)
+  mcp                     a read-only MCP server on stdio for an AI assistant (needs the `mcp` extra)
   init                    create the data dir and the database
   set-passphrase          the web login (typed at a hidden prompt; stored only as a hash)
   auth-google             Gmail read-only + Drive app files, once, in a browser
@@ -50,6 +51,7 @@ def _parser() -> argparse.ArgumentParser:
     d.add_argument("--host", default=None, help="default M2L_HOST or 127.0.0.1")
     d.add_argument("--port", type=int, default=None, help="default M2L_PORT or 8000")
     d.add_argument("--load-only", action="store_true", help="load the demo database and exit")
+    sub.add_parser("mcp", help="a read-only MCP server on stdio")
     for name in ("init", "set-passphrase", "set-backup-passphrase", "secrets-selftest", "test-telegram", "status",
                  "sync-mail", "fx", "backup", "digest"):
         sub.add_parser(name)
@@ -94,6 +96,12 @@ def main(argv=None) -> int:
         _serve(args)
     elif cmd == "serve":
         _serve(args)
+    elif cmd == "mcp":
+        try:
+            from .mcp_server import main as mcp_main
+        except ImportError:
+            raise SystemExit('the MCP server needs the extra: pip install "mail-to-ledger[mcp]"') from None
+        mcp_main()
     elif cmd == "init":
         print(f"data dir {paths.data_dir()}\ndatabase {paths.db_path()} (schema {DB.migrate()})\n"
               f"config   {paths.config_dir()}")

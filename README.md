@@ -159,6 +159,47 @@ requests.post("http://127.0.0.1:8000/api/hooks/mail", data=body, headers={
 
 `tests/test_webhook.py` pins each of these.
 
+**n8n example.** For mailboxes that are not Gmail, [`examples/n8n`](examples/n8n/README.md) has a workflow: IMAP trigger, then a Code node that signs the mail, then an HTTP POST to this inbox. Its signing code (`sign.js`) is tested with Node against the server. The workflow file itself has not been imported into a running n8n yet.
+
+## Read-only MCP server
+
+`python -m mail_to_ledger mcp` (extra `mcp`) starts an MCP server on stdio, so an AI assistant can answer questions about the ledger:
+
+```json
+{"mcpServers": {"mail-to-ledger": {"command": "python", "args": ["-m", "mail_to_ledger", "mcp"],
+                                   "env": {"M2L_DATA_DIR": "/path/to/data"}}}}
+```
+
+**Tools:**
+
+| Tool | Returns |
+|---|---|
+| `inbox_open` | the cards waiting for you |
+| `books_year` | one tax year in EUR, by category |
+| `payments` | confirmed payments, by year and direction |
+| `chains` | every purchase and what it became, with fees and payouts |
+| `alerts_active` | what needs attention |
+| `ai_usage` | calls and cost of the AI tiers |
+
+**Read-only by construction:** the database is opened with SQLite's `mode=ro`, so a write fails inside SQLite whatever a tool did. Every tool also carries the MCP read-only annotation. No tool returns a mail body, a receipt, a password or a secret. `tests/test_mcp.py` checks all of this.
+
+## SQL analyses
+
+[`docs/queries.sql`](docs/queries.sql) has eleven read-only queries for the database:
+
+- the net per year and firm;
+- the net by month, with a running total;
+- per-chain results;
+- each firm's payout fee rate;
+- payments without a receipt;
+- inbox aging;
+- who decided each mail (rules, AI tier, review);
+- AI usage by day, and why AI answers were rejected;
+- webhook traffic;
+- the audit trail.
+
+`tests/test_queries.py` runs every query against the demo database, opened read-only, and checks that the totals agree with each other.
+
 ## Security
 
 - **The webhook inbox** is the one path without a session: every request needs an HMAC signature over its body and a fresh timestamp, and replays are refused (above).
@@ -168,6 +209,7 @@ requests.post("http://127.0.0.1:8000/api/hooks/mail", data=body, headers={
 - **Secrets** come from the environment, a file (`*_FILE`, for Docker secrets) or the OS keyring, never from the repo or the database. Health pages and `secrets-selftest` show where a secret comes from, never its value.
 - **Web app.** It binds to `127.0.0.1` by default. Requests for an unknown Host get 421. There is a passphrase login (scrypt hash, lockout after 5 tries). Every write needs an `X-M2L` header, which with a `SameSite=Strict` cookie closes CSRF. The CSP allows no inline script.
 - **No side effects.** It never sends mail, moves money or starts a process. `tests/test_guards.py` checks the source for this.
+- **The MCP server cannot write:** SQLite `mode=ro` (above).
 - **Tests are sealed.** No test can reach the network: the socket layer refuses everything but loopback. No test can touch a real keyring or real environment secrets.
 
 ## Known limitations
@@ -274,6 +316,9 @@ docker compose up -d app
 | `mail_to_ledger/backup/` | encryption, Drive client, nightly job and restore |
 | `mail_to_ledger/secretstore.py` | secrets from the environment, a file or the keyring |
 | `mail_to_ledger/webhook.py`, `api/hooks.py` | the HMAC-signed webhook inbox |
+| `mail_to_ledger/mcp_server.py` | the read-only MCP server |
+| `examples/n8n/` | an n8n workflow that feeds the webhook inbox |
+| `docs/queries.sql` | SQL analyses on the database |
 | `mail_to_ledger/ai/` | the AI tiers: schema, deterministic checks, the fast → strong → review chain |
 | `mail_to_ledger/demo.py`, `samples/` | the offline demo and its invented mails and rates |
 | `mail_to_ledger/app.py`, `api/`, `static/` | FastAPI app and a plain-JS UI |

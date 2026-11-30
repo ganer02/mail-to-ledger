@@ -41,6 +41,7 @@ The cut was made with AI assistance, in a fixed order with a check after each st
 | 11a | AI tiers for mails the rules cannot place (Claude Haiku → Claude Sonnet → human review) | 20 tests with the SDK mocked; a dry run of the evaluation script; real API runs only with my approval |
 | 11a, measured | two live runs of `scripts/evaluate_ai.py` on the sample mails, approved by me; the API key came from a file I wrote, never through the chat | the first run found three weaknesses (number format, an account size taken as a price, a too lenient score); fixed with tests, then measured again |
 | 11b | webhook inbox for mails and receipts (HMAC over the body, timestamp window, replay and duplicate guards, size cap) | 15 tests, including that the deliberate exceptions hold for this one path only |
+| 12–14 | n8n example, read-only MCP server, SQL analyses | the n8n signing code run with Node against the server; the MCP tools called through the SDK, each annotated read-only, on a `mode=ro` connection; every SQL query run on the demo database |
 
 ## What was left out, and why
 
