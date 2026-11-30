@@ -2,7 +2,7 @@
 
 [![ci](https://github.com/ganer02/mail-to-ledger/actions/workflows/ci.yml/badge.svg)](https://github.com/ganer02/mail-to-ledger/actions/workflows/ci.yml)
 
-Built for managing my own prop-firm trading accounts. Today that is 9 live accounts at four firms, and the number grows as my campaign plans.
+Built for managing my own prop-firm trading accounts. Today that is 9 live accounts, and the number grows as my campaign plans.
 
 - **Mail volume:** 236 firm mails so far. Since October that is between 5 and 69 a week; buying weeks are the busy ones, and a quiet week brings about a dozen.
 - **Time saved (estimate):** I never did this bookkeeping by hand, so I can only estimate it at 5 to 10 hours a week.
