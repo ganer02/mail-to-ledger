@@ -36,7 +36,7 @@ The cut was made with AI assistance, in a fixed order with a check after each st
 | 6 | the trimmed web UI | a test that the UI calls only existing routes; every page opened in a browser |
 | 7 | the review's additions | socket-level network block, packaged samples, Python 3.12 run, wheel installed in a fresh venv outside the repository |
 | 8 | demo mode | demo tests; opened in a browser |
-| 9 | Docker, CI, docs | CI on Linux and Windows, Docker smoke test (written; filled in here after the first run) |
+| 9 | Docker, CI, docs | first CI run green on every job: lint, gitleaks, tests on Ubuntu (3.12, 3.14) and Windows (3.14), Docker healthcheck and demo smoke test |
 | 10 | scan, then the first commit | I reviewed the scan's hits |
 
 ## What was left out, and why

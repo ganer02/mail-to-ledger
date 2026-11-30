@@ -182,9 +182,15 @@ docker compose up -d app
 
 ## Status
 
-<!-- TODO(owner) before publishing: update after the first green CI run. -->
-- **Tested so far:** the test suite runs on Windows with Python 3.12 and 3.14.
-- **Not yet run:** the Linux jobs and the Docker build and smoke test are in `.github/workflows/ci.yml` and have not run yet.
+CI (`.github/workflows/ci.yml`) runs on every push:
+
+- **Lint and secrets:** ruff, and gitleaks over the full history.
+- **Tests:** the test suite on Ubuntu (Python 3.12 and 3.14) and Windows (Python 3.14).
+- **Docker:**
+  - builds the image and waits for its healthcheck;
+  - checks that the API refuses requests without a login and that the container does not run as root;
+  - runs the demo and logs in with the printed passphrase;
+  - expects the 23 inbox cards.
 
 ## License
 
