@@ -1,0 +1,25 @@
+From: Quillmark Funded <bestellung@quillmark.example>
+To: Robin Example <trader@example.com>
+Subject: =?UTF-8?Q?Ihre_Bestellung_QC-5530871_bei_Quillmark?=
+Date: Sun, 02 Feb 2025 07:21:44 +0000
+Message-ID: <purchase-de-1@fixtures.example>
+MIME-Version: 1.0
+X-Fixture: invented
+Content-Type: text/html; charset="utf-8"
+Content-Transfer-Encoding: 8bit
+
+<!--[if mso]><xml><o:OfficeDocumentSettings><o:AllowPNG/></o:OfficeDocumentSettings></xml><![endif]-->
+<title>Bestellung</title>
+<style type="text/css">body{margin:0;padding:0;-webkit-text-size-adjust:100%;-ms-text-size-adjust:100%}table{border-collapse:collapse}td{font-family:Arial,sans-serif;font-size:14px}</style>
+<div style="max-width:600px;margin:0 auto">
+<p>Hallo Robin,</p>
+<p>vielen Dank für Ihre Bestellung der Classic 2-Step Challenge im Wert von 50 000 USD.</p>
+<table>
+<tr><td>Produkt</td><td>Classic 2-Step Challenge</td></tr>
+<tr><td>Kapital</td><td>50 000 USD</td></tr>
+<tr><td>Bestellnummer</td><td>QC-5530871</td></tr>
+</table>
+<p>Ihre Zugangsdaten erhalten Sie, sobald wir die Zahlung erhalten haben. Die Rechnung finden Sie in Ihrem
+Kundenbereich.</p>
+<p style="font-size:11px;color:#888">Quillmark Funded Ltd, 1 Example Way, Example City. Ein erfundenes Unternehmen für Testdaten.</p>
+</div>

@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mail to ledger</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<div id="demo-banner" class="demo-banner" hidden>DEMO: invented sample data. The passphrase is printed by
+  <code>python -m mail_to_ledger demo</code>.</div>
+<main style="max-width:380px;margin-top:12vh">
+  <div class="card">
+    <h2>Mail to ledger</h2>
+    <form id="f">
+      <label for="p">Passphrase</label>
+      <input id="p" type="password" autocomplete="current-password" autofocus>
+      <div class="row" style="margin-top:12px"><button class="primary" type="submit">Log in</button>
+        <span id="msg" class="muted small"></span></div>
+    </form>
+  </div>
+</main>
+<script src="/static/login.js"></script>
+</body>
+</html>

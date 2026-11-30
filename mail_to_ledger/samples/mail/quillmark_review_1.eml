@@ -1,0 +1,16 @@
+From: Quillmark Funded <support@quillmark.example>
+To: Robin Example <trader@example.com>
+Subject: Quillmark | Phase 1 Review Pending
+Date: Mon, 24 Mar 2025 15:30:00 +0000
+Message-ID: <review-1@fixtures.example>
+MIME-Version: 1.0
+X-Fixture: invented
+Content-Type: text/html; charset="utf-8"
+Content-Transfer-Encoding: 8bit
+
+<html><body>
+<p>Hi Robin,</p>
+<p>You reached the profit target of Phase 1. Our risk team is reviewing the account now; this takes up to two
+business days. There is nothing you need to do.</p>
+<p style="font-size:11px;color:#888">Quillmark Funded Ltd, 1 Example Way, Example City. This is a fictional company used in test data.</p>
+</body></html>

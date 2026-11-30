@@ -1,0 +1,41 @@
+# The firms whose mail this app reads, and the payment services that mail about the same money.
+#
+# Everything here is an INVENTED example: "Quillmark Funded" is not a real company and every domain is on the
+# reserved `.example` top-level domain. Replace it with the firms you actually deal with.
+#
+# A firm is recognised by its sender domain (`email_domains`) or, in a processor's mail, by one of its `match`
+# words in the subject or body. Its products are recognised by their own `match` words.
+
+firms:
+  quillmark:
+    name: Quillmark Funded
+    match: [quillmark]
+    email_domains: [quillmark.example]
+    currency: EUR                 # the currency an order mail without an amount is booked in
+    payout_window_days: 10        # how far apart the firm's payout mail and the payout service's mail may be
+    payout_method: wallet         # how this firm pays out when the mail does not say
+    products:
+      sprint_1step:
+        name: Sprint 1-Step
+        match: [sprint, 1-step, 1 step]
+        phases: 1
+        sizes:
+          10000: {fee: 89.0}
+          25000: {fee: 190.35}
+          50000: {fee: 289.0}
+      classic_2step:
+        name: Classic 2-Step
+        match: [classic, 2-step, 2 step]
+        phases: 2
+        sizes:
+          50000: {fee: 349.0}
+          100000: {fee: 549.0}
+          200000: {fee: 1049.0}
+
+# Services that send receipts or payouts for the firms. `kind` is card (a checkout), crypto (a coin gateway) or
+# payout (the service a firm pays its traders through); `method` is what the booking records (card, crypto, bank,
+# wallet, other); `names` are the words that name the service in a firm's own mail ("Method: Brindlepay").
+processors:
+  - {domain: paylantern.example, names: [paylantern], kind: card, method: card}
+  - {domain: coinbridge.example, names: [coinbridge], kind: crypto, method: crypto}
+  - {domain: brindlepay.example, names: [brindlepay], kind: payout, method: wallet}

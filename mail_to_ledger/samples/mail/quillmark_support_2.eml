@@ -1,0 +1,36 @@
+From: Quillmark Support <agent@help.quillmark.example>
+To: Robin Example <trader@example.com>
+Subject: Re: Payout timing question #48213 =?UTF-8?Q?=E2=80=93_follow-up?=
+Date: Tue, 11 Feb 2025 16:02:00 +0000
+Message-ID: <support-2@fixtures.example>
+MIME-Version: 1.0
+X-Fixture: invented
+List-Unsubscribe: <https://help.quillmark.example/unsubscribe>
+Content-Type: multipart/alternative; boundary="qm-alt-support"
+
+This is a multi-part message.
+
+--qm-alt-support
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: 8bit
+
+Hi Robin,
+
+payouts are processed on business days. Yours will be reviewed within one day of the request.
+
+Sam, Quillmark support
+
+Unsubscribe from support updates: https://help.quillmark.example/unsubscribe
+
+--qm-alt-support
+Content-Type: text/html; charset="utf-8"
+Content-Transfer-Encoding: 8bit
+
+<html><body>
+<p>Hi Robin,</p>
+<p>payouts are processed on business days. Yours will be reviewed within one day of the request.</p>
+<p>Sam, Quillmark support</p>
+<p><a href="https://help.quillmark.example/unsubscribe">Unsubscribe</a> from support updates</p>
+</body></html>
+
+--qm-alt-support--

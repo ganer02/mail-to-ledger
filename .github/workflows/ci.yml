@@ -1,0 +1,93 @@
+name: ci
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+      - run: pip install ruff
+      - run: ruff check .
+
+  secrets-scan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: gitleaks
+        run: |
+          curl -sSL https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_linux_x64.tar.gz | tar -xz gitleaks
+          ./gitleaks git --redact --no-banner -v .
+
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {os: ubuntu-latest, python: "3.12"}
+          - {os: ubuntu-latest, python: "3.14"}
+          - {os: windows-latest, python: "3.14"}
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - run: python -m pip install --upgrade pip
+      - run: pip install -e ".[test]"
+      - run: python -m pytest -q
+
+  docker:
+    needs: [lint, test]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build
+        run: docker build -t mail-to-ledger:ci .
+      - name: Start
+        run: docker run -d --name m2l -p 127.0.0.1:8000:8000 -e M2L_SCHEDULER=0 mail-to-ledger:ci
+      - name: Wait until healthy
+        run: |
+          for i in $(seq 1 30); do
+            s=$(docker inspect -f '{{.State.Health.Status}}' m2l)
+            echo "health: $s"
+            [ "$s" = healthy ] && exit 0
+            sleep 2
+          done
+          docker logs m2l
+          exit 1
+      - name: Smoke test
+        run: |
+          set -e
+          curl -fsS http://127.0.0.1:8000/healthz
+          code=$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8000/api/home)
+          test "$code" = 401
+          test "$(docker exec m2l id -u)" != 0
+          docker exec m2l python -m mail_to_ledger secrets-selftest
+      - name: Demo smoke test
+        run: |
+          set -e
+          docker run -d --name m2l-demo -p 127.0.0.1:8001:8000 mail-to-ledger:ci python -m mail_to_ledger demo --host 0.0.0.0
+          for i in $(seq 1 30); do curl -fsS http://127.0.0.1:8001/healthz && break; sleep 2; done
+          pass=$(docker logs m2l-demo 2>&1 | sed -n 's/.*passphrase \(.*\)$/\1/p' | head -1)
+          curl -fsS -c jar -H 'X-M2L: 1' -H 'Content-Type: application/json' \
+            -d "{\"passphrase\": \"$pass\"}" http://127.0.0.1:8001/api/login
+          n=$(curl -fsS -b jar http://127.0.0.1:8001/api/inbox | python3 -c 'import json,sys; print(len(json.load(sys.stdin)))')
+          echo "inbox cards: $n"
+          test "$n" = 23
+          curl -fsS -b jar http://127.0.0.1:8001/api/session | grep -q '"demo":true'
+      - name: Logs
+        if: always()
+        run: |
+          docker logs m2l || true
+          docker logs m2l-demo || true

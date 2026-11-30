@@ -1,0 +1,16 @@
+From: Quillmark Funded <support@quillmark.example>
+To: Robin Example <trader@example.com>
+Subject: Quillmark | Inactivity Warning
+Date: Tue, 22 Apr 2025 06:00:00 +0000
+Message-ID: <inactivity-1@fixtures.example>
+MIME-Version: 1.0
+X-Fixture: invented
+Content-Type: text/html; charset="utf-8"
+Content-Transfer-Encoding: 8bit
+
+<html><body>
+<p>Hi Robin,</p>
+<p>Your account 71300428 has not placed a trade for a while. Place a trade soon: you will have 6 days before the
+account is closed for inactivity.</p>
+<p style="font-size:11px;color:#888">Quillmark Funded Ltd, 1 Example Way, Example City. This is a fictional company used in test data.</p>
+</body></html>

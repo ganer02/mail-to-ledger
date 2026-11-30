@@ -1,0 +1,40 @@
+From: Quillmark Funded <orders@quillmark.example>
+To: Robin Example <trader@example.com>
+Subject: Quillmark | Your order has been received
+Date: Tue, 11 Mar 2025 23:40:12 +0000
+Message-ID: <purchase-1@fixtures.example>
+MIME-Version: 1.0
+X-Fixture: invented
+List-Unsubscribe: <https://mail.quillmark.example/unsubscribe?u=fixture>
+Content-Type: text/html; charset="utf-8"
+Content-Transfer-Encoding: 8bit
+
+<html><head><style type="text/css">body{margin:0;padding:0;-webkit-text-size-adjust:100%;-ms-text-size-adjust:100%}table{border-collapse:collapse}td{font-family:Arial,sans-serif;font-size:14px}</style></head><body>
+<table width="600" align="center">
+<tr><td><h2>Order QF-2048117</h2></td></tr>
+<tr><td><p>Hi Robin,</p><p>Thank you for your order. Your accounts will be set up shortly and you will receive one
+login mail per account.</p></td></tr>
+</table>
+<table width="600" align="center">
+<tr><th>Product</th><th>Quantity</th><th>Price</th></tr>
+<tr>
+<td><p>Sprint 1-Step 50K</p></td>
+<td><p>3</p></td>
+<td><p>$867.00</p></td>
+</tr>
+</table>
+<table width="600" align="center">
+<tr><th>Account Size:</th><td>$50,000</td></tr>
+<tr><th>Subtotal:</th><td>$867.00</td></tr>
+<tr><th>Discount:</th><td>-<span>$</span>43.35</td></tr>
+<tr><th>Add On: - 100% Profit Split</th>
+<td>$130.05</td></tr>
+<tr><th>Payment method:</th><td>Credit Card (Visa)</td></tr>
+<tr><th>Total:</th><td>$953.70</td></tr>
+</table>
+<table width="600" align="center"><tr><td>
+<p>Billing address: Robin Example, 1 Sample Street, Example Town</p>
+<p style="font-size:11px;color:#888">Quillmark Funded Ltd, 1 Example Way, Example City. This is a fictional company used in test data.</p>
+<p><a href="https://mail.quillmark.example/unsubscribe?u=fixture">Unsubscribe</a></p>
+</td></tr></table>
+</body></html>

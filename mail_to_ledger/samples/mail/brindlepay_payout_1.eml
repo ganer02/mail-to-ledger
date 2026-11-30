@@ -1,0 +1,18 @@
+From: Brindlepay <no-reply@notify.brindlepay.example>
+To: Robin Example <trader@example.com>
+Subject: You've received a payment
+Date: Thu, 22 May 2025 07:30:00 +0000
+Message-ID: <brindlepay-payout-1@fixtures.example>
+MIME-Version: 1.0
+X-Fixture: invented
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: 8bit
+
+Hi Robin,
+
+You've received a payment from Quillmark Funded.
+
+Amount received: 2,318.75 USDC
+Reference: BP-PAY-903317
+
+Brindlepay (a fictional company used in test data)

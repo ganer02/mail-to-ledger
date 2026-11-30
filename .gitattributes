@@ -1,0 +1,4 @@
+* text=auto eol=lf
+# mail fixtures are compared byte for byte
+*.eml -text
+*.png binary

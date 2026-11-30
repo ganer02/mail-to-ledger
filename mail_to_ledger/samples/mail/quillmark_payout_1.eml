@@ -1,0 +1,31 @@
+From: Quillmark Funded <payouts@quillmark.example>
+To: Robin Example <trader@example.com>
+Subject: Quillmark | Withdrawal Approved
+Date: Mon, 07 Apr 2025 13:05:27 +0000
+Message-ID: <payout-1@fixtures.example>
+MIME-Version: 1.0
+X-Fixture: invented
+Content-Type: multipart/mixed; boundary="qm-mixed-payout"
+
+This is a multi-part message.
+
+--qm-mixed-payout
+Content-Type: text/html; charset="utf-8"
+Content-Transfer-Encoding: 8bit
+
+<html><body>
+<p>Hi Robin,</p>
+<p>Your withdrawal request for $1,420.80 has been APPROVED. It is on its way to your Brindlepay wallet.</p>
+<p>Your payout certificate is attached.</p>
+<p style="font-size:11px;color:#888">Quillmark Funded Ltd, 1 Example Way, Example City. This is a fictional company used in test data.</p>
+</body></html>
+
+--qm-mixed-payout
+Content-Type: image/png
+Content-Disposition: attachment; filename="payout_certificate.png"
+Content-Transfer-Encoding: base64
+
+iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR42mNQSFgAAAHEASFcollR
+AAAAAElFTkSuQmCC
+
+--qm-mixed-payout--

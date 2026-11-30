@@ -1,0 +1,55 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "mail-to-ledger"
+version = "0.1.0"
+description = "Read one Gmail label, classify the mails, and turn them into confirmed EUR bookings at ECB rates."
+readme = "README.md"
+authors = [{name = "Jens Kalden"}]
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi>=0.115",
+    "uvicorn>=0.32",
+    "pydantic>=2.9",
+    "python-multipart>=0.0.12",
+    "pyyaml>=6.0",
+    "tzdata>=2024.1",
+    "requests>=2.32",
+    "google-auth>=2.35",
+    "google-auth-oauthlib>=1.2",
+    "cryptography>=43.0",
+    "fpdf2>=2.8",
+    "keyring>=25.0; sys_platform == 'win32' or sys_platform == 'darwin'",
+]
+
+[project.optional-dependencies]
+test = ["pytest>=8.3", "httpx>=0.27"]
+keyring = ["keyring>=25.0"]
+
+[project.scripts]
+mail-to-ledger = "mail_to_ledger.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["mail_to_ledger*"]
+
+[tool.setuptools.package-data]
+mail_to_ledger = ["static/*", "samples/mail/*.eml", "samples/mail/README.md", "samples/*.csv"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = [".", "tests"]
+addopts = "-p no:cacheprovider"
+
+[tool.ruff]
+line-length = 120
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B"]
+# E741: short loop names (l, e) are used on purpose; B905: zipped lists have equal length by construction;
+# B904: HTTPException re-raised from handler errors on purpose
+ignore = ["E501", "B008", "E741", "B905", "B904"]

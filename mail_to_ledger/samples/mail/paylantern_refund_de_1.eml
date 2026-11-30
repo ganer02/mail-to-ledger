@@ -1,0 +1,21 @@
+From: Beispiel-Software (via PayLantern) <noreply@paylantern.example>
+To: Robin Example <trader@example.com>
+Subject: =?UTF-8?Q?Ihre_R=C3=BCckerstattung_f=C3=BCr_Beispiel-Software?=
+ =?UTF-8?Q?wurde_veranlasst?=
+Date: Sat, 14 Dec 2024 06:11:42 +0000
+Message-ID: <paylantern-refund-de-1@fixtures.example>
+MIME-Version: 1.0
+X-Fixture: invented
+Content-Type: text/html; charset="utf-8"
+Content-Transfer-Encoding: 8bit
+
+<html><body>
+<p>Hallo Robin,</p>
+<p>wir haben Ihre Rückerstattung veranlasst. Je nach Bank dauert es einige Tage, bis der Betrag auf Ihrem Konto
+erscheint.</p>
+<table>
+<tr><td>Bestellnummer</td><td>Nr.60417382</td></tr>
+<tr><td>Betrag</td><td>23,75 €</td></tr>
+</table>
+<p>PayLantern im Auftrag von Beispiel-Software</p>
+</body></html>

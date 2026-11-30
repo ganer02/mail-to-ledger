@@ -1,0 +1,17 @@
+From: Quillmark Funded <risk@quillmark.example>
+To: Robin Example <trader@example.com>
+Subject: Quillmark | Account Breached
+Date: Thu, 17 Apr 2025 13:48:00 +0000
+Message-ID: <breached-1@fixtures.example>
+MIME-Version: 1.0
+X-Fixture: invented
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: 8bit
+
+Hi Robin,
+
+Your account 71300611 has breached the daily loss limit on 17 April 2025 and has been closed.
+
+You can start a new evaluation at any time from your dashboard.
+
+Quillmark Funded (a fictional company used in test data)

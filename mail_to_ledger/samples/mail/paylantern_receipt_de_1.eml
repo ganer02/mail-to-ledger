@@ -1,0 +1,23 @@
+From: Beispiel-Software <receipts+acct_fixture@paylantern.example>
+To: Robin Example <trader@example.com>
+Subject: =?UTF-8?Q?Ihr_Zahlungsbeleg_f=C3=BCr_Beispiel-Software?=
+Date: Mon, 13 Jan 2025 07:45:10 +0000
+Message-ID: <paylantern-receipt-de-1@fixtures.example>
+MIME-Version: 1.0
+X-Fixture: invented
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: 8bit
+
+Zahlungsbeleg von Beispiel-Software
+Belegnummer #5528-1047
+
+Betrag
+58,49 €
+
+Bezahlt am
+13. Januar 2025
+
+Zahlungsmethode
+Visa - 0000
+
+Fragen? Antworten Sie auf diese E-Mail.

@@ -1,0 +1,23 @@
+From: Quillmark Funded <payouts@quillmark.example>
+To: Robin Example <trader@example.com>
+Subject: Quillmark | Reward Request Received
+Date: Mon, 07 Apr 2025 09:41:10 +0000
+Message-ID: <payoutrequest-1@fixtures.example>
+MIME-Version: 1.0
+X-Fixture: invented
+Content-Type: text/html; charset="utf-8"
+Content-Transfer-Encoding: 8bit
+
+<html><body>
+<p>Hi Robin,</p>
+<p>We received your reward request:</p>
+<table>
+<tr><td>E-mail</td><td>robin@example.com</td></tr>
+<tr><td>Account Number</td><td>71300935</td></tr>
+<tr><td>Profit Split</td><td>100%</td></tr>
+<tr><td>Amount Requested</td><td>$1,480.00</td></tr>
+<tr><td>Client Amount</td><td>$1,480.00</td></tr>
+</table>
+<p>We review requests within one business day.</p>
+<p style="font-size:11px;color:#888">Quillmark Funded Ltd, 1 Example Way, Example City. This is a fictional company used in test data.</p>
+</body></html>

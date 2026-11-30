@@ -1,0 +1,23 @@
+From: Quillmark Funded <billing@quillmark.example>
+To: Robin Example <trader@example.com>
+Subject: Quillmark | Invoice QF-INV-660214 paid
+Date: Sat, 05 Apr 2025 14:12:00 +0000
+Message-ID: <purchase-3@fixtures.example>
+MIME-Version: 1.0
+X-Fixture: invented
+Content-Type: text/html; charset="utf-8"
+Content-Transfer-Encoding: 8bit
+
+<html><body>
+<p>Hi Robin,</p>
+<p>We received your crypto payment. Here is your invoice.</p>
+<table>
+<tr><td>Invoice number</td><td>QF-INV-660214</td></tr>
+<tr><td>Product</td><td>Classic 2-Step $200,000</td></tr>
+<tr><td>Price</td><td>$1,049.00</td></tr>
+<tr><td>Discount</td><td>-$104.90</td></tr>
+<tr><td>Total paid</td><td>944.10 USDT</td></tr>
+<tr><td>Payment method</td><td>Crypto (USDT TRC20)</td></tr>
+</table>
+<p style="font-size:11px;color:#888">Quillmark Funded Ltd, 1 Example Way, Example City. This is a fictional company used in test data.</p>
+</body></html>

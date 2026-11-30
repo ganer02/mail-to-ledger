@@ -1,0 +1,32 @@
+From: Quillmark Funded <support@quillmark.example>
+To: Robin Example <trader@example.com>
+Subject: Quillmark | Congratulations on Passing Phase 1
+Date: Wed, 26 Mar 2025 09:12:40 +0000
+Message-ID: <passed-1@fixtures.example>
+MIME-Version: 1.0
+X-Fixture: invented
+Content-Type: multipart/mixed; boundary="qm-mixed-pass"
+
+This is a multi-part message.
+
+--qm-mixed-pass
+Content-Type: text/html; charset="utf-8"
+Content-Transfer-Encoding: 8bit
+
+<html><body>
+<p>Hi Robin,</p>
+<p>Congratulations, you passed Phase 1. Next, verify your identity with Brindlepay, our payout partner, and we will
+send the login of your new account.</p>
+<p>Your certificate is attached.</p>
+<p style="font-size:11px;color:#888">Quillmark Funded Ltd, 1 Example Way, Example City. This is a fictional company used in test data.</p>
+</body></html>
+
+--qm-mixed-pass
+Content-Type: image/png
+Content-Disposition: attachment; filename="pass_certificate.png"
+Content-Transfer-Encoding: base64
+
+iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR42mNQSFgAAAHEASFcollR
+AAAAAElFTkSuQmCC
+
+--qm-mixed-pass--

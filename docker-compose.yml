@@ -1,0 +1,62 @@
+# One container: the web app plus its scheduler (Gmail sync, ECB rates, alerts, digest, backup).
+#
+# Before the first start:
+#   mkdir secrets
+#   # on a desktop with a browser (see README): python -m mail_to_ledger auth-google --token-out secrets/google_token.json
+#   # a long random passphrase for the encrypted Drive backups:
+#   printf '%s' 'your backup passphrase' > secrets/backup_passphrase
+#   cp .env.example .env      # then fill in the Telegram values, or leave them empty
+#   docker compose run --rm app python -m mail_to_ledger set-passphrase    # the web login
+#   docker compose up -d
+services:
+  app:
+    build: .
+    image: mail-to-ledger:local
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8000:8000"         # localhost only; put a reverse proxy with HTTPS in front for anything else
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      M2L_GOOGLE_TOKEN_FILE: /run/secrets/google_token
+      M2L_BACKUP_PASSPHRASE_FILE: /run/secrets/backup_passphrase
+    secrets:
+      - google_token
+      - backup_passphrase
+    volumes:
+      - m2l-data:/data
+      - ./config:/app/config:ro
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+
+  # the offline demo with the invented sample mails: docker compose --profile demo up demo
+  demo:
+    profiles: [demo]
+    build: .
+    image: mail-to-ledger:local
+    command: ["python", "-m", "mail_to_ledger", "demo", "--host", "0.0.0.0"]
+    ports:
+      - "127.0.0.1:8001:8000"
+    volumes:
+      - m2l-demo:/data
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+
+secrets:
+  google_token:
+    file: ./secrets/google_token.json
+  backup_passphrase:
+    file: ./secrets/backup_passphrase
+
+volumes:
+  m2l-data:
+  m2l-demo:

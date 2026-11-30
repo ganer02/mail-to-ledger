@@ -1,0 +1,34 @@
+From: Brindlepay <no-reply@notify.brindlepay.example>
+To: Robin Example <trader@example.com>
+Subject: You're invited to join QUILLMARK FUNDED LTD on Brindlepay
+Date: Wed, 26 Mar 2025 09:30:00 +0000
+Message-ID: <brindlepay-invite-1@fixtures.example>
+MIME-Version: 1.0
+X-Fixture: invented
+Content-Type: multipart/alternative; boundary="bp-alt-invite"
+
+This is a multi-part message.
+
+--bp-alt-invite
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: 8bit
+
+Hi Robin,
+
+QUILLMARK FUNDED LTD invited you to receive payouts on Brindlepay.
+
+Accept the invitation: https://app.brindlepay.example/invite/fixture
+
+Brindlepay (a fictional company used in test data)
+
+--bp-alt-invite
+Content-Type: text/html; charset="utf-8"
+Content-Transfer-Encoding: 8bit
+
+<html><body>
+<p>Hi Robin,</p>
+<p>QUILLMARK FUNDED LTD invited you to receive payouts on Brindlepay.</p>
+<p><a href="https://app.brindlepay.example/invite/fixture">Accept the invitation</a></p>
+</body></html>
+
+--bp-alt-invite--

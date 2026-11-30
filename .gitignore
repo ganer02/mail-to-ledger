@@ -1,0 +1,26 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+*.egg-info/
+build/
+dist/
+
+# runtime data and secrets never belong in the repo
+data/
+secrets/
+.env
+*.sqlite
+*.sqlite-*
+client_secret*.json
+google_token*.json
+
+# private planning notes and backup files
+PLAN.md
+*.m2l
+.env.*
+!.env.example
+
+# the demo mode's default data dir
+demo-data/
+SCAN-REPORT.md

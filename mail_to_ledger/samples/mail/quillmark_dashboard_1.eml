@@ -1,0 +1,20 @@
+From: Quillmark Funded <support@quillmark.example>
+To: Robin Example <trader@example.com>
+Subject: Welcome to Quillmark Funded
+Date: Wed, 12 Mar 2025 08:01:55 +0000
+Message-ID: <dashboard-1@fixtures.example>
+MIME-Version: 1.0
+X-Fixture: invented
+Content-Type: text/html; charset="utf-8"
+Content-Transfer-Encoding: 8bit
+
+<html><body>
+<p>Hi Robin,</p>
+<p>Your dashboard account is ready. Sign in with:</p>
+<table>
+<tr><td>Login: robin@example.com</td></tr>
+<tr><td>Password: Qm#Fixture-Pw5e</td></tr>
+</table>
+<p><a href="https://dashboard.quillmark.example/login">Sign in</a></p>
+<p style="font-size:11px;color:#888">Quillmark Funded Ltd, 1 Example Way, Example City. This is a fictional company used in test data.</p>
+</body></html>

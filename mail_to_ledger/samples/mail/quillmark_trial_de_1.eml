@@ -1,0 +1,17 @@
+From: Quillmark Funded <konto@quillmark.example>
+To: Robin Example <trader@example.com>
+Subject: =?UTF-8?Q?Ihre_Testphase_bei_Quillmark_beginnt?=
+Date: Sat, 18 Jan 2025 16:44:00 +0000
+Message-ID: <trial-de-1@fixtures.example>
+MIME-Version: 1.0
+X-Fixture: invented
+Content-Type: text/html; charset="utf-8"
+Content-Transfer-Encoding: 8bit
+
+<html><head><style type="text/css">body{margin:0;padding:0;-webkit-text-size-adjust:100%;-ms-text-size-adjust:100%}table{border-collapse:collapse}td{font-family:Arial,sans-serif;font-size:14px}</style></head><body>
+<p>Hallo Robin,</p>
+<p>Ihre Free Trial ist bereit. Kontogröße: 5 000 USD.</p>
+<p><a href="https://client.quillmark.example/metrics/990377120/start">Zur Übersicht</a></p>
+<p>Die App für Ihr Telefon: <a href="https://downloads.quillmark.example/mt5/android?server=Quillmark-Demo">Android</a></p>
+<p style="font-size:11px;color:#888">Quillmark Funded Ltd, 1 Example Way, Example City. Ein erfundenes Unternehmen für Testdaten.</p>
+</body></html>

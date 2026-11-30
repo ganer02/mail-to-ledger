@@ -1,0 +1,25 @@
+From: Example Charting Tools <receipts+acct_fixture@paylantern.example>
+To: Robin Example <trader@example.com>
+Subject: Your receipt from Example Charting Tools [#4471-9036]
+Date: Wed, 19 Feb 2025 10:14:33 +0000
+Message-ID: <paylantern-receipt-1@fixtures.example>
+MIME-Version: 1.0
+X-Fixture: invented
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: 8bit
+
+Receipt from Example Charting Tools
+Receipt #4471-9036
+
+Amount paid
+$47.00
+
+Date paid
+19 Feb 2025
+
+Payment method
+Visa - 0000
+
+Charged €45.12 using 1 USD = 0.9600 EUR
+
+View in browser: https://pay.paylantern.example/r/fixture

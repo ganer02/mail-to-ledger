@@ -1,0 +1,37 @@
+From: Quillmark Funded <konto@quillmark.example>
+To: Robin Example <trader@example.com>
+Subject: =?UTF-8?Q?Hinweis=3A_Inaktivit=C3=A4t_Ihres_Kontos?=
+Date: Tue, 13 May 2025 05:30:00 +0000
+Message-ID: <inactivity-de-1@fixtures.example>
+MIME-Version: 1.0
+X-Fixture: invented
+Content-Type: multipart/alternative; boundary="qm-alt-inact"
+
+This is a multi-part message.
+
+--qm-alt-inact
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: 8bit
+
+Hallo Robin,
+
+auf Ihrem Handelskonto 880514273 wurde seit einiger Zeit nicht gehandelt. Ein Konto muss innerhalb von 30
+aufeinanderfolgenden Tagen mindestens einen Trade haben.
+
+Bitte handeln Sie innerhalb der nächsten 3 Tage, sonst wird das Konto geschlossen.
+
+Ihr Quillmark-Team (ein erfundenes Unternehmen für Testdaten)
+
+--qm-alt-inact
+Content-Type: text/html; charset="utf-8"
+Content-Transfer-Encoding: 8bit
+
+<html><body>
+<p>Hallo Robin,</p>
+<p>auf Ihrem Handelskonto 880514273 wurde seit einiger Zeit nicht gehandelt. Ein Konto muss innerhalb von 30
+aufeinanderfolgenden Tagen mindestens einen Trade haben.</p>
+<p>Bitte handeln Sie innerhalb der nächsten 3 Tage, sonst wird das Konto geschlossen.</p>
+<p style="font-size:11px;color:#888">Quillmark Funded Ltd, 1 Example Way, Example City. Ein erfundenes Unternehmen für Testdaten.</p>
+</body></html>
+
+--qm-alt-inact--
