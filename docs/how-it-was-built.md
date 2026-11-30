@@ -39,6 +39,7 @@ The cut was made with AI assistance, in a fixed order with a check after each st
 | 9 | Docker, CI, docs | first CI run green on every job: lint, gitleaks, tests on Ubuntu (3.12, 3.14) and Windows (3.14), Docker healthcheck and demo smoke test |
 | 10 | scan, then the first commit | I reviewed the scan's hits |
 | 11a | AI tiers for mails the rules cannot place (Claude Haiku → Claude Sonnet → human review) | 20 tests with the SDK mocked; a dry run of the evaluation script; real API runs only with my approval |
+| 11a, measured | two live runs of `scripts/evaluate_ai.py` on the sample mails, approved by me; the API key came from a file I wrote, never through the chat | the first run found three weaknesses (number format, an account size taken as a price, a too lenient score); fixed with tests, then measured again |
 | 11b | webhook inbox for mails and receipts (HMAC over the body, timestamp window, replay and duplicate guards, size cap) | 15 tests, including that the deliberate exceptions hold for this one path only |
 
 ## What was left out, and why

@@ -88,6 +88,8 @@ def score(rows: list[dict], truth: dict) -> dict:
         ok = kind == SAME.get(t.get("kind"), t.get("kind"))
         if ok and t.get("amount") is not None:
             ok = r["amount"] == t["amount"] and r["currency"] == t.get("currency")
+        elif ok and "amount" in t and r["amount"] is not None:
+            ok = False                           # an amount where the mail has none (e.g. the account size)
         hit += ok
     n = len(rows)
     by = {k: sum(1 for r in rows if r["decided"] == k) for k in ("rules", "fast", "strong", "review")}

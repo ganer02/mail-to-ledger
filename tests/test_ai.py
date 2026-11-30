@@ -231,6 +231,15 @@ def test_every_call_is_audited_and_counted(client, env, ai_on):
 
 # ── the checks on their own ──────────────────────────────────────────────────────────────────────────────────────
 
+def test_the_mails_own_number_format_counts_but_an_account_size_is_no_price():
+    text = "We took 219,00 EUR from your card. Paid out 2,318.75 USDC.\nKapital 50 000 USD"
+    for amount, cur in (("219,00", "EUR"), ("219.00", "EUR"), ("2,318.75", "USDC"), ("2318.75", "USDC")):
+        assert checks.problems(answer(kind="purchase", amount=amount, currency=cur), "s", text) == [], amount
+    assert checks.problems(answer(kind="purchase", amount="50000", currency="USD"), "s", text) == \
+        ["amount is the account size, not a price"]
+    assert ai._merge({}, answer(kind="purchase", amount="219,00", currency="EUR"), "fast", FAST)["amount"] == "219.00"
+
+
 def test_checks_want_every_value_written_in_the_mail():
     text = "We sent 812.40 USD for account 71300935. Reference: BP-77"
     ok = answer(kind="payout", firm_key="quillmark", amount="812.40", currency="USD", login="71300935",

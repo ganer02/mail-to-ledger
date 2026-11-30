@@ -97,7 +97,31 @@ The model's confidence is only a reason to escalate.
 - the injection mail;
 - the redaction before sending, the cache, and the cost logging.
 
-`scripts/evaluate_ai.py` measures the tiers on all 29 sample mails, once with the rules and once without them. It reports who decided each mail, how many readings were right, and what it cost. Without `--live` it is a dry run against a stub; numbers from real runs will be added here.
+`scripts/evaluate_ai.py` measures the tiers on all 29 sample mails, once with the rules and once without them. It reports who decided each mail, how many readings were right, and what it cost. Without `--live` it is a dry run against a stub.
+
+**Measured on 2026-11-30** with Claude Haiku 5.5 and Claude Sonnet 5.5 (`scripts/evaluate_ai.py --live`):
+
+| Pass | Mails | Rules | Haiku | Sonnet | Review | Right | Cost |
+|---|---|---|---|---|---|---|---|
+| rules on (normal use) | 29 | 25 (86 %) | 2 (7 %) | 0 | 2 (7 %) | 29 of 29 | $0.0047 |
+| rules off (every mail to the AI) | 29 | 0 | 26 (90 %) | 0 | 3 (10 %) | 26 of 29 (90 %) | $0.0151 |
+
+These are 29 invented mails, not a benchmark.
+
+- **"Right"** means the expected kind, and, where the mail states an amount, the right amount and currency. An amount where the mail has none counts as wrong.
+- **The two review cards with the rules on** are the mail that addresses an AI (never sent to a model) and the refund written in words only (no tier can prove an amount).
+- **The three misses with the rules off:**
+  - a newsletter titled "You passed the challenge", read as a pass;
+  - a dashboard login, read as trading credentials;
+  - an order confirmation without a price, sent to review instead of becoming a purchase without an amount.
+
+  In normal use the rules decide all three.
+
+**What the first run found.** A first live run the same day found three weaknesses, fixed before the run above:
+
+1. The fast tier copies the mail's number format ("219,00", "2,318.75"). The check refused that and sent mails to the strong tier for nothing; it now reads amounts the way the rules do.
+2. The fast tier took an account size ("Kapital 50 000 USD") as a purchase price, and the check let it through because the number is in the mail. An amount the mail gives as a size no longer counts.
+3. The scoring had counted that answer as right.
 
 ## Webhook inbox
 

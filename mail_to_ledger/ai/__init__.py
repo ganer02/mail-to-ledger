@@ -149,7 +149,7 @@ def _record(db, mid: str, tier: str, res: dict, ok: bool, problems: list[str]) -
 def _merge(ex: dict, sug: AISuggestion, tier: str, model: str) -> dict:
     ex = dict(ex)
     ex.update(kind=sug.kind.value, firm_key=sug.firm_key or ex.get("firm_key"),
-              amount=str(Decimal(sug.amount)) if sug.amount else ex.get("amount"),
+              amount=str(checks.amount_of(sug.amount)) if sug.amount else ex.get("amount"),
               currency=sug.currency.value if sug.currency else ex.get("currency"),
               order_ref=sug.order_ref or ex.get("order_ref"),
               logins=[sug.login] if sug.login else (ex.get("logins") or []),
