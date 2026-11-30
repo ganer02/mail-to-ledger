@@ -169,3 +169,23 @@ def test_ecb_parsers():
            b"<Cube currency='JPY' rate='166.2'/></Cube><Cube time='2025-06-16'><Cube currency='USD' rate='1.1574'/>"
            b"</Cube></Cube></gesmes:Envelope>")
     assert fx.parse_xml(xml) == {"2025-06-17": "1.1491", "2025-06-16": "1.1574"}
+
+
+def test_stablecoin_payout_through_a_payout_service(env):
+    """Rule 1: a stablecoin payout through a payout service is method 'wallet' and keeps its coin leg; a coin
+    amount by card or bank is still refused."""
+    from mail_to_ledger.books import export
+    db = env["db"]
+    add_rates(db, {"2025-05-22": "1.1300"})
+    pid = inbox.propose(db, source="email", source_ref="bp1", kind="payment_in", summary="payout",
+                        payload={"firm_key": "quillmark", "paid_on": "2025-05-22", "amount": "2318.75",
+                                 "currency": "USDC", "method": "wallet", "reference": "BP-PAY-903317"})
+    res = inbox.accept(db, pid)
+    p = ledger.payment(db, res["id"])
+    assert p["method"] == "wallet" and p["usd_cents"] == 231875 and p["crypto"]["coin"] == "USDC"
+    assert [r["coin"] for r in export.crypto_rows(db, 2025)] == ["USDC"]
+    for method in ("card", "bank"):
+        with pytest.raises(ledger.LedgerError):
+            with DB.tx(db):
+                ledger.create_payment(db, direction="in", paid_on="2025-05-22", method=method, currency="USDT",
+                                      amount="10", lines=[{"category": "payout"}])

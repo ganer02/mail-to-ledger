@@ -65,8 +65,9 @@ def create_payment(db, *, direction: str, paid_on: str, method: str, currency: s
         raise LedgerError(f"currency {currency!r}")
     if status not in ("proposed", "confirmed"):
         raise LedgerError("a new payment is proposed or confirmed")
-    if currency in COINS and method != "crypto":
-        raise LedgerError("a coin payment has method 'crypto'")
+    if currency in COINS and method not in ("crypto", "wallet"):
+        # on chain ('crypto') or a payout service's balance ('wallet'); either way the coin leg is recorded
+        raise LedgerError("a coin payment has method 'crypto' or 'wallet'")
     if currency in FIAT:
         base_cents = to_cents(amount)
         usd = base_cents if currency == "USD" else None
