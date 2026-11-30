@@ -12,7 +12,7 @@ WORKDIR /app
 COPY pyproject.toml README.md LICENSE ./
 COPY mail_to_ledger/ mail_to_ledger/
 COPY config/ config/
-RUN pip install --no-cache-dir . \
+RUN pip install --no-cache-dir ".[ai]" \
     && useradd --system --uid 10001 --home-dir /nonexistent --shell /usr/sbin/nologin m2l \
     && mkdir /data && chown m2l /data
 

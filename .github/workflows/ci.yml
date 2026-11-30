@@ -84,7 +84,7 @@ jobs:
             -d "{\"passphrase\": \"$pass\"}" http://127.0.0.1:8001/api/login
           n=$(curl -fsS -b jar http://127.0.0.1:8001/api/inbox | python3 -c 'import json,sys; print(len(json.load(sys.stdin)))')
           echo "inbox cards: $n"
-          test "$n" = 23
+          test "$n" = 27
           curl -fsS -b jar http://127.0.0.1:8001/api/session | grep -q '"demo":true'
       - name: Logs
         if: always()

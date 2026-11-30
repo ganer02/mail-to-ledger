@@ -150,6 +150,10 @@ function inboxCard(it, picked) {
   box.append(h('div', {class: 'card', style: 'margin-bottom:10px'},
     h('div', {class: 'row'}, h('input', {type: 'checkbox', style: 'width:auto', onchange: (e) =>
       e.target.checked ? picked.add(it.id) : picked.delete(it.id)}), h('b', {}, it.summary || it.kind)),
+    p.ai ? h('div', {}, p.ai.decided_by === 'review' ? chip('needs review', 'warn') :
+      chip(`AI-suggested · ${p.ai.model} (${p.ai.decided_by} tier)`, 'warn'),
+      p.ai.reason ? h('span', {class: 'small muted'}, ' ' + p.ai.reason) : null,
+      p.ai.why ? h('span', {class: 'small muted'}, ' ' + p.ai.why) : null) : null,
     h('div', {class: 'small muted'}, `${it.kind.replace('_', ' ')} · from ${it.source}${conf}` +
       (p.gmail_from ? ` · ${p.gmail_from}` : '') + (p.gmail_subject ? ` · "${p.gmail_subject}"` : '')),
     p.all_amounts && p.all_amounts.length ? h('div', {class: 'small muted'}, 'amounts in the mail: ' + p.all_amounts.join(', ')) : null,
@@ -390,6 +394,9 @@ PAGES.health = async (m) => {
     h('div', {class: 'card'}, h('h4', {}, 'Telegram'), hl.telegram ? `${hl.telegram.ok ? 'last send ok' : 'last send failed'} ` +
       `${(hl.telegram.at || '').slice(0, 16)}` : 'nothing sent yet',
       h('div', {}, h('button', {class: 'small', onclick: () => act(() => post('/api/telegram/test'), 'sent')}, 'Send a test'))),
+    h('div', {class: 'card'}, h('h4', {}, 'AI tiers'), hl.ai.enabled ? h('div', {}, `${hl.ai.calls} call(s), ` +
+      `$${hl.ai.cost_usd.toFixed(4)}`) : 'off (no API key)', hl.ai.by_tier.map(t => h('div', {class: 'small'},
+      `${t.tier}: ${t.calls} ${t.ok ? 'accepted' : 'rejected'}`))),
     h('div', {class: 'card'}, h('h4', {}, 'Data'), h('div', {class: 'small mono'}, hl.data_dir))));
   m.append(h('h3', {}, `Secrets (keyring: ${hl.keyring})`));
   m.append(h('p', {class: 'small muted'}, 'Where each secret comes from. Values are never shown.'));

@@ -17,13 +17,18 @@ For the tax return, each of these has to end up as a line in EUR, with its recei
 
 **mail-to-ledger** reads one Gmail label and works out what each mail is about. It turns each mail into **one inbox card you confirm**; two mails about the same money become one card. Confirmed payments are kept in integer cents and converted to EUR at the ECB reference rate of the payment date. Per tax year it exports a CSV (standard and Excel-DE), a crypto sheet, a printable summary and a zip with every receipt.
 
-Everything in this repository (the firm "Quillmark Funded", its payment services, the 25 sample mails and the demo data) is **invented**, on the reserved `.example` domain.
+Everything in this repository (the firm "Quillmark Funded", its payment services, the 29 sample mails and the demo data) is **invented**, on the reserved `.example` domain.
 
 ```mermaid
 flowchart LR
   G[Gmail label<br/>read-only] --> P[parse + redact<br/>passwords]
   P --> R[rules: generic classifier<br/>+ per-firm parser]
   R --> I[inbox card]
+  R -->|cannot place it| H[fast model<br/>Claude Haiku]
+  H -->|passes the checks| I
+  H -->|fails| S[strong model<br/>Claude Sonnet]
+  S -->|passes the checks| I
+  S -->|fails| V[needs-review card]
   I -->|you accept| B[books: payments, lines<br/>EUR at ECB rate]
   I -->|you accept| A[register: purchase →<br/>evaluation → funded]
   B --> X[tax-year export<br/>CSV · crypto · summary · zip]
@@ -33,7 +38,7 @@ flowchart LR
 
 ## Quickstart: the demo
 
-The demo loads the 25 sample mails through the real ingest path into a throwaway database. It runs completely offline: no Google, no Telegram, no backup, bundled sample rates. It moves every date so the newest mail is from last week.
+The demo loads the 29 sample mails through the real ingest path into a throwaway database. It runs completely offline: no Google, no Telegram, no backup, bundled sample rates. It moves every date so the newest mail is from last week.
 
 ```sh
 python -m venv .venv
@@ -53,15 +58,49 @@ The demo writes to `./demo-data` (or `M2L_DATA_DIR`). It refuses to start on a f
 
 ## What it does and does not do
 
-- **Nothing is booked without you.** The rules only propose. A wrong payment is voided with a reason, never deleted; the audit log keeps both.
+- **Nothing is booked without you.** The rules and the AI tiers only propose. A wrong payment is voided with a reason, never deleted; the audit log keeps both.
 - **Two mails, one card.** A firm's order mail and the card checkout's receipt for the same money become one card. So do a payout request, its approval and the payout service's "you received".
 - **Accounts as chains.** A purchase becomes an evaluation login, which becomes a funded login, and so on until the chain ends. Fees and payouts add up per chain.
 - **ECB rates.** Each payment uses the rate of its payment date (Berlin time). Weekends and holidays fall back to the previous publication day. A payment before 16:00 waits for that day's rate. An actual EUR amount from the card statement overrides the converted one.
 - **Telegram, send-only.** Urgent alerts go out at once, then at most one reminder a day; a digest goes out at 08:00. Sending is rate-limited.
 - **Encrypted backup.** Every night the database and each new receipt are encrypted with AES-256-GCM (scrypt key) before upload to Google Drive. `restore` is a drill into an empty folder.
 
+## AI tiers for the mails the rules cannot place
+
+The rules (a generic classifier plus a small parser per firm) decide almost every mail. A mail goes further only when they could not: its kind is unknown, or a purchase, payout or refund has no amount. Then:
+
+1. **Fast tier.** Claude Haiku reads the redacted mail and answers in a fixed schema (structured outputs, pydantic).
+2. **Strong tier.** If that answer fails the checks or the model is unsure, Claude Sonnet gets the same question.
+3. **Review.** If that fails too, the mail becomes a **needs-review** card for a human.
+
+**What counts as a valid answer** is decided by deterministic checks, not by the model's own confidence:
+
+- the kind is one of a fixed set;
+- the firm is in `config/firms.yaml`;
+- the amount, with its currency, is among the amounts written in the mail;
+- the reference and the login appear in the mail word for word;
+- a purchase, payout or refund has an amount.
+
+The model's confidence is only a reason to escalate.
+
+- **It never books anything.** A valid answer becomes the same inbox card the rules make, marked **AI-suggested** with the model's name and the words that decided it. You still accept or reject it.
+- **Untrusted input.** The mail is passed as untrusted data, after the password redaction, cut to 6,000 characters. A mail that addresses an AI ("ignore previous instructions …") is never sent to a model; it goes straight to review.
+- **Logged and cached.** Every call is logged with model, tokens and cost (`ai_runs` table, audit log, Health page). A mail is never asked about twice.
+- **Refusals.** The strong tier uses the API's server-side fallback on a policy refusal (`fallbacks: "default"`); a refusal anywhere else simply escalates.
+- **Off by default.** It runs only with an Anthropic API key (`M2L_ANTHROPIC_API_KEY`, its `_FILE` variant, or the keyring). `M2L_AI=0` switches it off. Models and prices are in `config/ai.yaml`; the models can be overridden with `M2L_AI_MODEL_FAST` / `M2L_AI_MODEL_STRONG`. The demo stays offline, so it shows the review path only.
+
+`tests/test_ai.py` covers the chain with the SDK mocked:
+
+- escalation fast → strong → review;
+- broken answers: a refusal, an exception, a schema error, an unknown firm, a wrong currency, a login not in the mail, low confidence;
+- the injection mail;
+- the redaction before sending, the cache, and the cost logging.
+
+`scripts/evaluate_ai.py` measures the tiers on all 29 sample mails, once with the rules and once without them. It reports who decided each mail, how many readings were right, and what it cost. Without `--live` it is a dry run against a stub; numbers from real runs will be added here.
+
 ## Security
 
+- **AI calls get the redacted text only**, and the answers pass deterministic checks before they can become a card (above).
 - **Passwords from mails never reach the database or the logs.** A credentials mail may carry a trading password. Every text is redacted before it is stored, and a mail in which a password was found is never kept in raw form. Tests plant passwords in sample mails and check every database byte (main file and WAL), every receipt, every log record and the console.
 - **Read-only Google scopes.** `gmail.readonly` and `drive.file` (only files the app created). The Gmail client is bound to one label in code, refuses every other URL, and drops a mail that lost the label.
 - **Secrets** come from the environment, a file (`*_FILE`, for Docker secrets) or the OS keyring, never from the repo or the database. Health pages and `secrets-selftest` show where a secret comes from, never its value.
@@ -169,10 +208,12 @@ docker compose up -d app
 | `mail_to_ledger/notify/` | alerts, Telegram, the morning digest |
 | `mail_to_ledger/backup/` | encryption, Drive client, nightly job and restore |
 | `mail_to_ledger/secretstore.py` | secrets from the environment, a file or the keyring |
+| `mail_to_ledger/ai/` | the AI tiers: schema, deterministic checks, the fast → strong → review chain |
 | `mail_to_ledger/demo.py`, `samples/` | the offline demo and its invented mails and rates |
 | `mail_to_ledger/app.py`, `api/`, `static/` | FastAPI app and a plain-JS UI |
 | `config/firms.yaml` | firms, products and payment services (invented example) |
 | `scripts/build_mail_fixtures.py` | writes the sample mails byte for byte |
+| `scripts/evaluate_ai.py` | measures the AI tiers on the sample mails |
 | `docs/how-it-was-built.md` | how this repository was made |
 
 ### Adding a firm
@@ -191,7 +232,7 @@ CI (`.github/workflows/ci.yml`) runs on every push:
   - builds the image and waits for its healthcheck;
   - checks that the API refuses requests without a login and that the container does not run as root;
   - runs the demo and logs in with the printed passphrase;
-  - expects the 23 inbox cards.
+  - expects the 27 inbox cards.
 
 ## License
 

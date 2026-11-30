@@ -69,4 +69,10 @@ def health():
         stale = fx.stale_days(db)
     return {"jobs": jobs, "mail": mail, "backup": backup, "telegram": tg,
             "fx": {"newest": fx_newest, "stale_days": stale}, "data_dir": str(paths.data_dir()),
-            "secrets": SECRETS.describe(), "keyring": SECRETS.backend_name()}
+            "secrets": SECRETS.describe(), "keyring": SECRETS.backend_name(), "ai": _ai_stats()}
+
+
+def _ai_stats() -> dict:
+    from .. import ai
+    with DB.session() as db:
+        return ai.stats(db)

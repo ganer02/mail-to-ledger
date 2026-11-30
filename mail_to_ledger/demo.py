@@ -1,6 +1,6 @@
 """The demo mode: the app with the invented sample mails, offline, in a throwaway database.
 
-`python -m mail_to_ledger demo` loads the 25 sample mails (mail_to_ledger/samples/mail) through the real ingest path,
+`python -m mail_to_ledger demo` loads the 29 sample mails (mail_to_ledger/samples/mail) through the real ingest path,
 with a fake Gmail transport instead of Google, into a fresh database marked as a demo. Every date is moved by the
 same whole number of weeks so the newest mail lies in the last week: the inbox, the alerts and the books then look
 current, and weekdays stay weekdays (the ECB rate logic depends on them). The bundled rates
@@ -25,7 +25,7 @@ from . import db as DB
 
 PASSPHRASE = "demo-ledger-2025"
 SAMPLES = Path(__file__).resolve().parent / "samples"
-DEMO_ENV = {"M2L_DEMO": "1", "M2L_SCHEDULER": "0", "M2L_TELEGRAM_OFF": "1", "M2L_KEYRING": "0"}
+DEMO_ENV = {"M2L_DEMO": "1", "M2L_SCHEDULER": "0", "M2L_TELEGRAM_OFF": "1", "M2L_KEYRING": "0", "M2L_AI": "0"}
 _DATE_RE = re.compile(rb"^Date: (.+)$", re.M)
 
 

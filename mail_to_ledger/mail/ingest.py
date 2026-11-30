@@ -114,6 +114,8 @@ def _one(db, g: gmail.LabelBoundGmail, mid: str) -> int:
     try:
         msg = parse.parse(m["raw"])
         ex = parsers.refine(msg, heuristics.extract(msg))
+        from .. import ai
+        ex = ai.classify(db, mid, msg, ex)              # only for what the rules could not place; off without a key
         handle(db, mid, m, msg, ex)
     except Exception as e:                      # one bad mail must not stop the sync
         log.warning("mail %s: %s", mid, e)
@@ -156,6 +158,12 @@ def handle(db, mid: str, m: dict, msg: dict, ex: dict) -> Optional[int]:
                 rids.append(receipts.save(db, m["raw"], kind="eml", filename=f"email_{day}_{mid[:8]}.eml",
                                           mime="message/rfc822", year=yr, gmail_msg_id=mid))
         kind, payload, summary = _proposal(db, ex, day, rids, msg)
+        if ex.get("ai"):
+            payload["ai"] = ex["ai"]
+            if ex["ai"].get("decided_by") == "review":
+                summary = "Needs review: " + summary
+            else:
+                summary = f"AI-suggested ({ex['ai']['model']}): " + summary
         pid = inbox.propose(db, source="email", source_ref=mid, kind=kind, payload=payload, summary=summary,
                             confidence=ex["confidence"])
         db.execute("UPDATE email_messages SET status='proposed' WHERE gmail_id=?", (mid,))

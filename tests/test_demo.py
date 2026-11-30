@@ -16,14 +16,14 @@ TODAY = date(2026, 3, 18)          # a Wednesday
 
 def test_demo_loads_the_samples_shifted_to_this_week():
     info = demo.prepare(today=TODAY)
-    assert info["loaded"] and info["mails"] == 25 and info["shift_days"] % 7 == 0
+    assert info["loaded"] and info["mails"] == 29 and info["shift_days"] % 7 == 0
     with DB.session() as db:
         assert demo.is_demo(db)
         dates = sorted(r[0] for r in db.execute("SELECT internal_at FROM email_messages"))
         assert dates[-1] < TODAY.isoformat() and (TODAY - date.fromisoformat(dates[-1])).days <= 7
         newest_rate = db.execute("SELECT MAX(rate_date) FROM fx_rates").fetchone()[0]
         assert newest_rate < TODAY.isoformat()
-        assert inbox.count_open(db) == 23                      # 25 mails, 2 newsletters skipped
+        assert inbox.count_open(db) == 27                      # 29 mails, 2 newsletters skipped
         kinds = {a["kind"] for a in DB.rows(db.execute("SELECT kind FROM alerts WHERE resolved_at IS NULL"))}
         assert "inbox" in kinds and "breach" in kinds
 
@@ -54,10 +54,10 @@ def test_demo_cli_loads_offline_and_prints_the_passphrase(monkeypatch, capsys):
         monkeypatch.delenv(k)
     assert cli.main(["demo", "--load-only"]) == 0
     out = capsys.readouterr().out
-    assert "loaded 25 sample mails" in out and demo.PASSPHRASE in out
+    assert "loaded 29 sample mails" in out and demo.PASSPHRASE in out
     import os
     assert os.environ["M2L_DEMO"] == "1" and os.environ["M2L_SCHEDULER"] == "0"
-    assert os.environ["M2L_TELEGRAM_OFF"] == "1" and os.environ["M2L_KEYRING"] == "0"
+    assert os.environ["M2L_TELEGRAM_OFF"] == "1" and os.environ["M2L_KEYRING"] == "0" and os.environ["M2L_AI"] == "0"
     monkeypatch.delenv("M2L_DEMO")                             # do not leak into other tests
 
 
@@ -68,7 +68,7 @@ def test_demo_app_banner_login_and_offline_fx(monkeypatch):
     assert c.get("/api/session").json()["demo"] is True
     assert c.post("/api/login", json={"passphrase": demo.PASSPHRASE}, headers={"X-M2L": "1"}).status_code == 200
     c.headers.update({"X-M2L": "1"})
-    assert len(c.get("/api/inbox").json()) == 23
+    assert len(c.get("/api/inbox").json()) == 27
     assert c.get("/api/home").status_code == 200
     r = c.post("/api/fx/refresh")
     assert r.status_code == 409 and "offline" in r.json()["detail"]

@@ -30,12 +30,14 @@ GOOGLE_TOKEN = "google_token"
 BACKUP_PASS = "backup_passphrase"
 TELEGRAM_TOKEN = "telegram_token"
 TELEGRAM_CHAT_ID = "telegram_chat_id"
+ANTHROPIC_KEY = "anthropic_api_key"
 
 ENV = {
     GOOGLE_TOKEN: "M2L_GOOGLE_TOKEN",
     BACKUP_PASS: "M2L_BACKUP_PASSPHRASE",
     TELEGRAM_TOKEN: "M2L_TELEGRAM_TOKEN",
     TELEGRAM_CHAT_ID: "M2L_TELEGRAM_CHAT_ID",
+    ANTHROPIC_KEY: "M2L_ANTHROPIC_API_KEY",  # gitleaks:allow (a variable name, not a key)
 }
 
 

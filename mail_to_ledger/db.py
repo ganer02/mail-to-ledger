@@ -98,6 +98,13 @@ MIGRATIONS: list[str] = [
         files INTEGER, error TEXT);
     CREATE TABLE drive_files (name TEXT PRIMARY KEY, drive_id TEXT, kind TEXT, sha256 TEXT, uploaded_at TEXT);
     """,
+    # ── 2: the AI tiers. One row per model call: what it cost and whether its answer passed the checks ────────────
+    """
+    CREATE TABLE ai_runs (id INTEGER PRIMARY KEY, gmail_id TEXT NOT NULL, tier TEXT NOT NULL, model TEXT, at TEXT,
+        input_tokens INTEGER, output_tokens INTEGER, cost_usd REAL, stop_reason TEXT, ok INTEGER NOT NULL DEFAULT 0,
+        problems_json TEXT, result_json TEXT, error TEXT);
+    CREATE INDEX ai_runs_gmail ON ai_runs(gmail_id);
+    """,
 ]
 
 

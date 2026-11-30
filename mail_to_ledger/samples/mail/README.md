@@ -2,7 +2,7 @@
 
 Every mail in this folder is **invented**. Nothing here was copied or adapted from a real mailbox.
 
-- "Quillmark Funded" (a prop firm), "PayLantern" (a card checkout) and "Brindlepay" (a payout service) are made up.
+- "Quillmark Funded" (a prop firm), "PayLantern" (a card checkout) and "Brindlepay" (a payout service) are made up, and so is the sender of the injection sample.
 - Every domain is on the reserved `.example` top-level domain, and the recipient is `trader@example.com`.
 - The person is "Robin Example". Every login, order number, amount and date was invented for these tests.
 - The passwords (prefix `Qm#Fixture-Pw`) are planted on purpose. The tests prove that none of them survives the redaction into the database, a receipt, a log or the console.
@@ -39,3 +39,6 @@ The firm writes in two styles, as if it had two product lines with their own mai
 | `quillmark_marketing_1` / `_de_1` | newsletters and promotions make no card |
 | `paylantern_*` | a card checkout's receipts and refund for some other shop; "Charged € ... using 1 USD = ..." |
 | `brindlepay_*` | the payout service's invitation and a stablecoin payout naming the firm |
+| `quillmark_newwording_purchase_1`, `_payout_1` | wording the rules do not know: the AI tiers' cases |
+| `unknown_injection_1` | an unknown sender with instructions addressed to an AI: straight to review |
+| `quillmark_amount_in_words_1` | a refund whose amount is written in words only: no tier can prove it, so review |

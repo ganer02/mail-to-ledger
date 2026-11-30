@@ -1,0 +1,26 @@
+# The AI tiers for mails the rules cannot place (mail_to_ledger/ai). Off unless an Anthropic API key is configured
+# (M2L_ANTHROPIC_API_KEY, its _FILE variant, or the keyring) and M2L_AI is not "0".
+#
+# Order: rules -> fast tier -> strong tier -> a "needs review" card. A tier's answer counts only when it passes the
+# deterministic checks (mail_to_ledger/ai/checks.py); the model's own confidence is only a reason to escalate further.
+
+min_confidence: 0.6        # a valid answer below this goes to the next tier
+max_chars: 6000            # the redacted mail text is cut to this many characters before it is sent
+timeout_s: 30
+max_retries: 2
+
+tiers:
+  - name: fast
+    model: claude-haiku-5-5          # override with M2L_AI_MODEL_FAST
+    effort: low
+  - name: strong
+    model: claude-sonnet-5-5         # override with M2L_AI_MODEL_STRONG
+    effort: medium
+    server_side_fallback: true       # on a policy refusal the API retries on its default fallback model
+
+# USD per million tokens (input, output), as published on 2026-11-03. Used only to log the cost of each call;
+# check the current prices before relying on the numbers.
+prices_usd_per_mtok:
+  claude-haiku-5-5: {input: 0.10, output: 0.50}
+  claude-sonnet-5-5: {input: 2.00, output: 10.00}
+  claude-sonnet-5: {input: 2.00, output: 10.00}

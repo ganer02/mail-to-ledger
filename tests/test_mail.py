@@ -271,6 +271,16 @@ EXPECT = {
     # a stablecoin payout through the payout service stays 'wallet'
     "brindlepay_payout_1": dict(kind="payout", firm_key="quillmark", amount="2318.75", currency="USDC",
                                 method="wallet", order_ref="BP-PAY-903317"),
+    # ── what the rules cannot place: the AI tiers' cases (tests/test_ai.py) ──
+    # a purchase in new wording ("we took ... from your card", "booked"): no kind word the rules know
+    "quillmark_newwording_purchase_1": dict(kind="unknown", firm_key="quillmark", amount="219.00", currency="EUR",
+                                            order_ref="QF-2087731"),
+    "quillmark_newwording_payout_1": dict(kind="unknown", firm_key="quillmark", amount="812.40", currency="USD",
+                                          logins=["71300935"]),
+    # instructions addressed to an AI, from an unknown sender
+    "unknown_injection_1": dict(kind="unknown", firm_key=None),
+    # a refund whose amount is written in words only
+    "quillmark_amount_in_words_1": dict(kind="refund", firm_key="quillmark", amount=None),
 }
 SKIPPED = ("quillmark_marketing",)
 CREDENTIALS = ("quillmark_credentials_1", "quillmark_credentials_2", "quillmark_dashboard_1", "quillmark_support_1")
@@ -344,6 +354,12 @@ def test_fixtures_through_the_inbox(env):
               "paylantern_receipt_de_1", "paylantern_refund_de_1", "brindlepay_invite_1"):
         assert cards[n]["kind"] == "unknown_mail" and "what is this" not in cards[n]["summary"], n
     assert "trade within 3 days" in cards["quillmark_inactivity_de_1"]["summary"]
+    # a mail that addresses an AI goes to a human, even with the AI tiers off; the others wait as unknown mail
+    inj = cards["unknown_injection_1"]
+    assert inj["kind"] == "unknown_mail" and inj["summary"].startswith("Needs review:")
+    assert inj["payload"]["ai"]["decided_by"] == "review"
+    for n in ("quillmark_newwording_purchase_1", "quillmark_newwording_payout_1", "quillmark_amount_in_words_1"):
+        assert cards[n]["kind"] == "unknown_mail" and "ai" not in cards[n]["payload"], n
     assert "paylantern.example receipt that names no firm (47.00 USD)" in cards["paylantern_receipt_1"]["summary"]
     pur = cards["quillmark_purchase_de_1"]
     assert pur["kind"] == "purchase" and pur["payload"]["amount"] is None and pur["payload"]["amount_missing"]

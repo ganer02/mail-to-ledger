@@ -38,6 +38,7 @@ The cut was made with AI assistance, in a fixed order with a check after each st
 | 8 | demo mode | demo tests; opened in a browser |
 | 9 | Docker, CI, docs | first CI run green on every job: lint, gitleaks, tests on Ubuntu (3.12, 3.14) and Windows (3.14), Docker healthcheck and demo smoke test |
 | 10 | scan, then the first commit | I reviewed the scan's hits |
+| 11a | AI tiers for mails the rules cannot place (Claude Haiku → Claude Sonnet → human review) | 20 tests with the SDK mocked; a dry run of the evaluation script; real API runs only with my approval |
 
 ## What was left out, and why
 
