@@ -1,6 +1,6 @@
 # mail-to-ledger
 
-[![ci](https://github.com/ganer02/mail-to-ledger/actions/workflows/ci.yml/badge.svg)](https://github.com/ganer02/mail-to-ledger/actions/workflows/ci.yml)
+[![ci](https://github.com/jkalden/mail-to-ledger/actions/workflows/ci.yml/badge.svg)](https://github.com/jkalden/mail-to-ledger/actions/workflows/ci.yml)
 
 **Turns the mail a prop-firm trading account produces into tax-ready books in EUR.** Each mail becomes one inbox card. You confirm it, and nothing is booked without you.
 
