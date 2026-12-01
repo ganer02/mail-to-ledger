@@ -1,6 +1,6 @@
 # Mail fixtures
 
-Every mail in this folder is **invented**. Nothing here was copied or adapted from a real mailbox.
+Every mail in this folder is invented. None was copied or adapted from a real mailbox.
 
 - "Quillmark Funded" (a prop firm), "PayLantern" (a card checkout) and "Brindlepay" (a payout service) are made up, and so is the sender of the injection sample.
 - Every domain is on the reserved `.example` top-level domain, and the recipient is `trader@example.com`.

@@ -2,25 +2,25 @@
 
 mail-to-ledger began as one folder of a private monorepo. There it runs beside other tools of mine and does the bookkeeping for my own prop-firm accounts. This repository is a public cut of that tool's core.
 
-The cut was made with AI assistance, in a fixed order with a check after each step. This page says what actually happened, so the code can be read with that in mind.
+I made the cut with AI assistance, one stage at a time, with a check after each stage.
 
 ## Roles
 
-- **Planning:** Claude (Fable) read the private folder read-only and mapped which modules belong to the core and which are coupled to private parts (a trading-fleet collector, firm-specific rules). It also listed every place that held secrets, personal data or machine paths, and wrote a staged plan.
-- **Review:** an independent AI review checked the plan before most of the work was done. It added a demo mode, packaged sample mails, a socket-level network block in the tests, a local run on the lowest supported Python, an earlier start for the secrets module, and a scan before the first commit.
-- **Implementation:** Claude (Opus) carried out the plan stage by stage.
-- **Decisions:** I made every decision that changes behaviour or what gets published. Examples: which features stay, how a stablecoin payout is booked, the license, the name in the license, and every download, commit and push.
+- Claude (Fable) did the planning. It read the private folder without changing it and mapped which modules belong to the core and which are tied to private parts (a trading-fleet collector, firm-specific rules). It also listed every place that held secrets, personal data or machine paths, and wrote a staged plan.
+- A second, independent AI review checked the plan before most of the work was done. It added a demo mode, packaged sample mails, a socket-level network block in the tests, a local run on the lowest supported Python, an earlier start for the secrets module, and a scan before the first commit.
+- Claude (Opus) carried out the plan stage by stage.
+- I made every decision that changes behaviour or what gets published: which features stay, how a stablecoin payout is booked, the license and the name in it, and every download, commit and push.
 
 ## Rules the work followed
 
-- **The private repository was only read.** Nothing in it was changed.
-- **Copy by allow-list, never copy-and-delete.** Exactly the files of the core were exported from the committed state (`git archive`), then cut further. A folder copy with deletions afterwards could have carried something along unnoticed.
-- **No real mail.** The private tool's tests used redacted real mails. Here every sample mail is invented from scratch: the firm, its payment services, the person, every login, order number, amount and date. A script writes them byte for byte, and a test checks that the committed files match it.
-- **Secrets were never handled.** No secret value was read or copied. The code reads secrets only from the environment, a file or the OS keyring.
-- **A scan before the first commit.** The whole tree was searched before anything was committed, and the hits went to me:
-  - against a deny-list built from the private source (firm names and domains, account-like numbers, author names, local paths);
-  - for e-mail addresses, URL hosts, token shapes, IBAN and phone shapes, and German words outside the sample mails.
-- **No history.** The repository starts with a fresh history. The private history holds other projects and a personal address.
+- The private repository was only read. Nothing in it was changed.
+- Files were copied by allow-list. Exactly the files of the core were exported from the committed state (`git archive`) and then cut further. Copying the whole folder and deleting afterwards could have carried something along unnoticed.
+- No real mail is in here. The private tool's tests used redacted real mails; here every sample mail is invented from scratch: the firm, its payment services, the person, every login, order number, amount and date. A script writes them byte for byte, and a test checks that the committed files match it.
+- No secret value was read or copied. The code reads secrets only from the environment, a file or the OS keyring.
+- Before the first commit the whole tree was searched, and I went through the hits. The search covered:
+  - a deny-list built from the private source (firm names and domains, account-like numbers, author names, local paths);
+  - e-mail addresses, URL hosts, token shapes, IBAN and phone shapes, and German words outside the sample mails.
+- The repository starts with a fresh history, because the private history holds other projects and a personal address.
 
 ## Stages, each with its check
 
@@ -45,7 +45,7 @@ The cut was made with AI assistance, in a fixed order with a check after each st
 
 ## What was left out, and why
 
-- **The trading-fleet collector** read live trading processes on a server; it has no meaning outside that setup.
-- **Strategy-specific advice and performance pages** describe private research.
-- **Storing trading passwords from mails in the OS keyring** fed a private deployment tool. The redaction that keeps passwords out of the database stayed, with its tests.
-- **Firm-specific states and rules** (accounts on hold beyond a firm's cap, a promotional pay-later product) belonged to the firms I trade with.
+- The trading-fleet collector read live trading processes on a server and means nothing outside that setup.
+- The strategy advice and performance pages describe private research.
+- Storing trading passwords from mails in the OS keyring fed a private deployment tool. The redaction that keeps passwords out of the database stayed, with its tests.
+- Firm-specific states and rules (accounts on hold beyond a firm's cap, a promotional pay-later product) belonged to the firms I trade with.

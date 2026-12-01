@@ -13,18 +13,18 @@ Email Trigger (IMAP), format RAW  →  Code: sign.js  →  HTTP Request: POST /a
 
 ## Setup
 
-**On the n8n host (self-hosted)**, set two environment variables:
+On the n8n host (self-hosted), set two environment variables:
 
 - `NODE_FUNCTION_ALLOW_BUILTIN=crypto`, so the Code node may `require('crypto')`;
 - `M2L_WEBHOOK_SECRET`, the same secret mail-to-ledger has. The Code node reads it from `$env`.
 
-**In n8n:**
+In n8n:
 
 1. Import the workflow.
 2. Add an IMAP credential to the first node, and set the mailbox to the folder your mail filter fills.
 3. Point the HTTP Request node's URL at your mail-to-ledger.
 
-**In mail-to-ledger:**
+In mail-to-ledger:
 
 - Set `M2L_WEBHOOK_SECRET`.
 - Add the host name n8n uses for it to `M2L_WEBHOOK_HOSTS` (accepted for the webhook path only).
@@ -39,4 +39,4 @@ Email Trigger (IMAP), format RAW  →  Code: sign.js  →  HTTP Request: POST /a
 
 It also checks that the workflow file embeds exactly `sign.js` and sends the three headers the server reads.
 
-**Not tested:** the workflow has **not** been imported into a running n8n. n8n's documentation names its fields by their labels, not by the JSON keys the export uses, so the node parameters (`format`, `postProcessAction`, `contentType`, `inputDataFieldName`) follow the usual export shape and may need a fix after import. Check each node once before switching the workflow on.
+I have not imported the workflow into a running n8n yet. n8n's documentation names fields by their labels rather than by the JSON keys of an export, so the node parameters (`format`, `postProcessAction`, `contentType`, `inputDataFieldName`) follow the usual export shape and may need a fix after import. Check each node once before switching the workflow on.

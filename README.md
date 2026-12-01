@@ -10,7 +10,7 @@
 
 ## Try the offline demo
 
-Three lines. No account, no API key, no network: 29 invented sample mails run through the real ingest path.
+The demo needs no account, API key or network. It runs 29 invented sample mails through the real ingest path:
 
 ```sh
 python -m venv .venv && . .venv/bin/activate    # Windows: python -m venv .venv; .venv\Scripts\activate
@@ -20,48 +20,46 @@ python -m mail_to_ledger demo                   # prints the demo passphrase; op
 
 ## From mail to books
 
-**Before:** every account sends a stream of mail. A purchase receipt, often a second one from the card checkout. The evaluation login, later a pass or a breach. A funded login, then a payout request, its approval, and the payout service's own "you received". For the tax return, each of these has to end up as a line in EUR, with its receipt.
+Every account sends a stream of mail: a purchase receipt (often a second one from the card checkout), the evaluation login, later a pass or a breach, then a funded login, a payout request, its approval and the payout service's own "you received". For the tax return, each of these has to end up as a line in EUR with its receipt. The app gets there in three steps.
 
-**After:** three steps.
-
-**1. A mail becomes one card, already filled in.**
+### 1. A mail becomes a card that is already filled in
 
 ![Inbox card for a purchase of 953.70 USD: firm, product, size, date, amount, add-on part, order number and two receipts are filled in from the mail, with Accept, Later and Not this buttons](docs/screenshots/inbox-purchase.png)
 
 *An order for three accounts, with its two receipts. You check the fields and press Accept.*
 
-**2. Several mails about the same money are still one card.**
+### 2. Mails about the same money share one card
 
 ![Inbox card for a payout: gross 1480.00, payout fee 59.20, amount that arrived 1420.80 USD, three receipts attached](docs/screenshots/inbox-payout.png)
 
 *Payout request, approval and "you received": gross 1,480.00, fee 59.20, net 1,420.80, three receipts.*
 
-**3. The year in EUR, ready to export.**
+### 3. The year in EUR, ready to export
 
 ![Books 2026: fees paid, payouts received and net in EUR, export buttons for Excel (DE), CSV, summary and all receipts, and a table by category in USD and EUR](docs/screenshots/books-export.png)
 
 *Per tax year: CSV (standard and Excel-DE), a crypto sheet, a printable summary and a zip with every receipt.*
 
-## Why it holds up
+## Use, tests and safeguards
 
 | | |
 |---|---|
-| **In real use** | Built for managing my own prop-firm trading accounts. Today that is 9 live accounts, and the number grows as my campaign plans. 236 firm mails so far; since October between 5 and 69 a week (buying weeks are the busy ones, a quiet week brings about a dozen). |
-| **Time saved (estimate)** | I never did this bookkeeping by hand, so I can only estimate it at 5 to 10 hours a week. |
-| **Tested** | 167 tests, sealed from the network. CI on every push: ruff, gitleaks over the full history, Ubuntu (Python 3.12 and 3.14) and Windows (3.14), and a Docker smoke test of the demo. See [Status](#status). |
-| **Secure by default** | Passwords from mails never reach the database or the logs, and tests check every byte. Read-only Google scopes, an HMAC-signed webhook, a local-only bind. See [Security](#security). |
-| **AI with guard rails** | Rules decide 25 of the 29 sample mails. Claude Haiku, then Sonnet, only propose for the rest, and deterministic checks decide what counts as an answer. Measured: 29 of 29 right for $0.0047. See [AI tiers](#ai-tiers-for-the-mails-the-rules-cannot-place). |
-| **Built with AI, in the open** | What the AI did, what I decided, and the check after each stage: [how it was built](docs/how-it-was-built.md). |
+| In use | I wrote it for my own prop-firm trading accounts, 9 of them live today with more planned. The label holds 236 firm mails so far. Since October that has been 5 to 69 a week: buying weeks are busy, a quiet week brings about a dozen. |
+| Time saved | My guess is 5 to 10 hours a week. I never did this bookkeeping by hand, so there is nothing to measure against. |
+| Tests | 167 tests, none of which can reach the network. Every push runs ruff, gitleaks over the full history, the tests on Ubuntu (Python 3.12 and 3.14) and Windows (3.14), and a Docker smoke test of the demo. See [Status](#status). |
+| Security | Passwords found in mails never reach the database or the logs; the tests check every byte. Google access is read-only, the webhook is HMAC-signed, and the app listens on localhost only. See [Security](#security). |
+| AI | Rules decide 25 of the 29 sample mails. For the rest, Claude Haiku and then Sonnet propose an answer, and deterministic checks decide whether it counts. Measured: 29 of 29 right for $0.0047. See [AI tiers](#ai-tiers-for-the-mails-the-rules-cannot-place). |
+| How it was built | With AI. [This page](docs/how-it-was-built.md) lists what the AI did, what I decided, and the check after each stage. |
 
 A mail that addresses an AI ("ignore previous instructions …") is never sent to a model. It goes straight to a human:
 
 ![Needs-review inbox card: the mail contains instructions addressed to an AI and was not sent to a model](docs/screenshots/inbox-needs-review.png)
 
-Everything in this repository (the firm "Quillmark Funded", its payment services, the 29 sample mails and the demo data) is **invented**, on the reserved `.example` domain.
+Everything in this repository is invented: the firm "Quillmark Funded", its payment services, the 29 sample mails and the demo data. All domains are on the reserved `.example` domain.
 
 ## How it works
 
-**mail-to-ledger** reads one Gmail label and works out what each mail is about. It turns each mail into **one inbox card you confirm**; two mails about the same money become one card. Confirmed payments are kept in integer cents and converted to EUR at the ECB reference rate of the payment date. Per tax year it exports a CSV (standard and Excel-DE), a crypto sheet, a printable summary and a zip with every receipt.
+mail-to-ledger reads one Gmail label and works out what each mail is about. Each mail becomes an inbox card for you to confirm, and two mails about the same money become one card. Confirmed payments are stored in integer cents and converted to EUR at the ECB reference rate of the payment date.
 
 ```mermaid
 flowchart LR
@@ -96,22 +94,22 @@ The demo writes to `./demo-data` (or `M2L_DATA_DIR`). It refuses to start on a f
 
 ## What it does and does not do
 
-- **Nothing is booked without you.** The rules and the AI tiers only propose. A wrong payment is voided with a reason, never deleted; the audit log keeps both.
-- **Two mails, one card.** A firm's order mail and the card checkout's receipt for the same money become one card. So do a payout request, its approval and the payout service's "you received".
-- **Accounts as chains.** A purchase becomes an evaluation login, which becomes a funded login, and so on until the chain ends. Fees and payouts add up per chain.
-- **ECB rates.** Each payment uses the rate of its payment date (Berlin time). Weekends and holidays fall back to the previous publication day. A payment before 16:00 waits for that day's rate. An actual EUR amount from the card statement overrides the converted one.
-- **Telegram, send-only.** Urgent alerts go out at once, then at most one reminder a day; a digest goes out at 08:00. Sending is rate-limited.
-- **Encrypted backup.** Every night the database and each new receipt are encrypted with AES-256-GCM (scrypt key) before upload to Google Drive. `restore` is a drill into an empty folder.
+- Nothing is booked without you. The rules and the AI tiers only propose. A wrong payment is voided with a reason and never deleted; the audit log keeps both.
+- A firm's order mail and the card checkout's receipt for the same money become one card. So do a payout request, its approval and the payout service's "you received".
+- Accounts form chains: a purchase becomes an evaluation login, which becomes a funded login, and so on until the chain ends. Fees and payouts add up per chain.
+- Each payment uses the ECB rate of its payment date (Berlin time). Weekends and holidays fall back to the previous publication day, and a payment before 16:00 waits for that day's rate. An actual EUR amount from the card statement overrides the converted one.
+- Telegram is send-only. Urgent alerts go out at once, then at most one reminder a day, and a digest goes out at 08:00. Sending is rate-limited.
+- Every night the database and each new receipt are encrypted with AES-256-GCM (scrypt key) and uploaded to Google Drive. `restore` is a drill into an empty folder.
 
 ## AI tiers for the mails the rules cannot place
 
 The rules (a generic classifier plus a small parser per firm) decide almost every mail. A mail goes further only when they could not: its kind is unknown, or a purchase, payout or refund has no amount. Then:
 
-1. **Fast tier.** Claude Haiku reads the redacted mail and answers in a fixed schema (structured outputs, pydantic).
-2. **Strong tier.** If that answer fails the checks or the model is unsure, Claude Sonnet gets the same question.
-3. **Review.** If that fails too, the mail becomes a **needs-review** card for a human.
+1. Claude Haiku (the fast tier) reads the redacted mail and answers in a fixed schema (structured outputs, pydantic).
+2. If that answer fails the checks or the model is unsure, Claude Sonnet (the strong tier) gets the same question.
+3. If that fails too, the mail becomes a needs-review card for a human.
 
-**What counts as a valid answer** is decided by deterministic checks, not by the model's own confidence:
+Deterministic checks decide what counts as a valid answer, not the model's own confidence:
 
 - the kind is one of a fixed set;
 - the firm is in `config/firms.yaml`;
@@ -121,11 +119,11 @@ The rules (a generic classifier plus a small parser per firm) decide almost ever
 
 The model's confidence is only a reason to escalate.
 
-- **It never books anything.** A valid answer becomes the same inbox card the rules make, marked **AI-suggested** with the model's name and the words that decided it. You still accept or reject it.
-- **Untrusted input.** The mail is passed as untrusted data, after the password redaction, cut to 6,000 characters. A mail that addresses an AI ("ignore previous instructions …") is never sent to a model; it goes straight to review.
-- **Logged and cached.** Every call is logged with model, tokens and cost (`ai_runs` table, audit log, Health page). A mail is never asked about twice.
-- **Refusals.** The strong tier uses the API's server-side fallback on a policy refusal (`fallbacks: "default"`); a refusal anywhere else simply escalates.
-- **Off by default.** It runs only with an Anthropic API key (`M2L_ANTHROPIC_API_KEY`, its `_FILE` variant, or the keyring). `M2L_AI=0` switches it off. Models and prices are in `config/ai.yaml`; the models can be overridden with `M2L_AI_MODEL_FAST` / `M2L_AI_MODEL_STRONG`. The demo stays offline, so it shows the review path only.
+- The AI never books anything. A valid answer becomes the same inbox card the rules make, marked "AI-suggested" with the model's name and the words that decided it. You still accept or reject it.
+- The mail goes to the model as untrusted data, after the password redaction, cut to 6,000 characters. A mail that addresses an AI ("ignore previous instructions …") is never sent to a model; it goes straight to review.
+- Every call is logged with model, tokens and cost (`ai_runs` table, audit log, Health page). Answers are cached, so no mail is asked about twice.
+- On a policy refusal the strong tier uses the API's server-side fallback (`fallbacks: "default"`). A refusal anywhere else escalates.
+- The tiers are off by default and run only with an Anthropic API key (`M2L_ANTHROPIC_API_KEY`, its `_FILE` variant, or the keyring). `M2L_AI=0` switches it off. Models and prices are in `config/ai.yaml`; the models can be overridden with `M2L_AI_MODEL_FAST` / `M2L_AI_MODEL_STRONG`. The demo stays offline, so it shows the review path only.
 
 `tests/test_ai.py` covers the chain with the SDK mocked:
 
@@ -136,25 +134,25 @@ The model's confidence is only a reason to escalate.
 
 `scripts/evaluate_ai.py` measures the tiers on all 29 sample mails, once with the rules and once without them. It reports who decided each mail, how many readings were right, and what it cost. Without `--live` it is a dry run against a stub.
 
-**Measured on 2026-11-30** with Claude Haiku 5.5 and Claude Sonnet 5.5 (`scripts/evaluate_ai.py --live`):
+Measured on 2026-11-30 with Claude Haiku 5.5 and Claude Sonnet 5.5 (`scripts/evaluate_ai.py --live`):
 
 | Pass | Mails | Rules | Haiku | Sonnet | Review | Right | Cost |
 |---|---|---|---|---|---|---|---|
 | rules on (normal use) | 29 | 25 (86 %) | 2 (7 %) | 0 | 2 (7 %) | 29 of 29 | $0.0047 |
 | rules off (every mail to the AI) | 29 | 0 | 26 (90 %) | 0 | 3 (10 %) | 26 of 29 (90 %) | $0.0151 |
 
-These are 29 invented mails, not a benchmark.
+29 invented mails are too few for a benchmark; read the table as a check.
 
-- **"Right"** means the expected kind, and, where the mail states an amount, the right amount and currency. An amount where the mail has none counts as wrong.
-- **The two review cards with the rules on** are the mail that addresses an AI (never sent to a model) and the refund written in words only (no tier can prove an amount).
-- **The three misses with the rules off:**
+- "Right" means the expected kind and, where the mail states an amount, the right amount and currency. An amount where the mail has none counts as wrong.
+- With the rules on, the two review cards are the mail that addresses an AI (never sent to a model) and the refund written in words only (no tier can prove an amount).
+- With the rules off, the AI missed three mails:
   - a newsletter titled "You passed the challenge", read as a pass;
   - a dashboard login, read as trading credentials;
   - an order confirmation without a price, sent to review instead of becoming a purchase without an amount.
 
   In normal use the rules decide all three.
 
-**What the first run found.** A first live run the same day found three weaknesses, fixed before the run above:
+An earlier live run the same day found three weaknesses, fixed before the run above:
 
 1. The fast tier copies the mail's number format ("219,00", "2,318.75"). The check refused that and sent mails to the strong tier for nothing; it now reads amounts the way the rules do.
 2. The fast tier took an account size ("Kapital 50 000 USD") as a purchase price, and the check let it through because the number is in the mail. An amount the mail gives as a size no longer counts.
@@ -180,7 +178,7 @@ requests.post("http://127.0.0.1:8000/api/hooks/mail", data=body, headers={
     "Content-Type": "message/rfc822", "X-M2L-Timestamp": str(ts), "X-M2L-Signature": sig})
 ```
 
-**Checks**, in order:
+The app checks, in this order:
 
 1. No secret configured: 404, the endpoint does not exist.
 2. Body over 5 MB: 413.
@@ -189,14 +187,9 @@ requests.post("http://127.0.0.1:8000/api/hooks/mail", data=body, headers={
 5. A signature seen before: 409.
 6. A mail whose `Message-ID` (or bytes) arrived before: 200 with `"duplicate": true`, no second card. A retrying sender is safe.
 
-**Deliberate exceptions, on this path only:**
+This path needs no login session and no `X-M2L` header, because the signature authenticates the sender. The host allowlist still applies; `M2L_WEBHOOK_HOSTS` adds host names accepted for this path alone. `tests/test_webhook.py` pins each of these rules.
 
-- No login session, and no `X-M2L` header: the signature authenticates the sender instead.
-- The host allowlist still applies. `M2L_WEBHOOK_HOSTS` adds host names accepted for this path alone.
-
-`tests/test_webhook.py` pins each of these.
-
-**n8n example.** For mailboxes that are not Gmail, [`examples/n8n`](examples/n8n/README.md) has a workflow: IMAP trigger, then a Code node that signs the mail, then an HTTP POST to this inbox. Its signing code (`sign.js`) is tested with Node against the server. The workflow file itself has not been imported into a running n8n yet.
+For mailboxes that are not Gmail, [`examples/n8n`](examples/n8n/README.md) has a workflow: IMAP trigger, then a Code node that signs the mail, then an HTTP POST to this inbox. Its signing code (`sign.js`) is tested with Node against the server. The workflow file itself has not been imported into a running n8n yet.
 
 ## Read-only MCP server
 
@@ -207,8 +200,6 @@ requests.post("http://127.0.0.1:8000/api/hooks/mail", data=body, headers={
                                    "env": {"M2L_DATA_DIR": "/path/to/data"}}}}
 ```
 
-**Tools:**
-
 | Tool | Returns |
 |---|---|
 | `inbox_open` | the cards waiting for you |
@@ -218,7 +209,7 @@ requests.post("http://127.0.0.1:8000/api/hooks/mail", data=body, headers={
 | `alerts_active` | what needs attention |
 | `ai_usage` | calls and cost of the AI tiers |
 
-**Read-only by construction:** the database is opened with SQLite's `mode=ro`, so a write fails inside SQLite whatever a tool did. Every tool also carries the MCP read-only annotation. No tool returns a mail body, a receipt, a password or a secret. `tests/test_mcp.py` checks all of this.
+The server opens the database with SQLite's `mode=ro`, so any write fails inside SQLite, whatever a tool tries. Every tool also carries the MCP read-only annotation. No tool returns a mail body, a receipt, a password or a secret. `tests/test_mcp.py` checks all of this.
 
 ## SQL analyses
 
@@ -239,22 +230,22 @@ requests.post("http://127.0.0.1:8000/api/hooks/mail", data=body, headers={
 
 ## Security
 
-- **The webhook inbox** is the one path without a session: every request needs an HMAC signature over its body and a fresh timestamp, and replays are refused (above).
-- **AI calls get the redacted text only**, and the answers pass deterministic checks before they can become a card (above).
-- **Passwords from mails never reach the database or the logs.** A credentials mail may carry a trading password. Every text is redacted before it is stored, and a mail in which a password was found is never kept in raw form. Tests plant passwords in sample mails and check every database byte (main file and WAL), every receipt, every log record and the console.
-- **Read-only Google scopes.** `gmail.readonly` and `drive.file` (only files the app created). The Gmail client is bound to one label in code, refuses every other URL, and drops a mail that lost the label.
-- **Secrets** come from the environment, a file (`*_FILE`, for Docker secrets) or the OS keyring, never from the repo or the database. Health pages and `secrets-selftest` show where a secret comes from, never its value.
-- **Web app.** It binds to `127.0.0.1` by default. Requests for an unknown Host get 421. There is a passphrase login (scrypt hash, lockout after 5 tries). Every write needs an `X-M2L` header, which with a `SameSite=Strict` cookie closes CSRF. The CSP allows no inline script.
-- **No side effects.** It never sends mail, moves money or starts a process. `tests/test_guards.py` checks the source for this.
-- **The MCP server cannot write:** SQLite `mode=ro` (above).
-- **Tests are sealed.** No test can reach the network: the socket layer refuses everything but loopback. No test can touch a real keyring or real environment secrets.
+- The webhook inbox is the one path without a session. Every request needs an HMAC signature over its body and a fresh timestamp, and replays are refused (see above).
+- AI calls get the redacted text only, and their answers pass deterministic checks before they can become a card (see above).
+- Passwords from mails never reach the database or the logs. A credentials mail may carry a trading password, so every text is redacted before it is stored, and a mail in which a password was found is never kept in raw form. Tests plant passwords in sample mails and check every database byte (main file and WAL), every receipt, every log record and the console.
+- Google access uses the scopes `gmail.readonly` and `drive.file` (only files the app created). The Gmail client is bound to one label in code, refuses every other URL, and drops a mail that lost the label.
+- Secrets come from the environment, a file (`*_FILE`, for Docker secrets) or the OS keyring, never from the repo or the database. The Health page and `secrets-selftest` show where a secret comes from, never its value.
+- The web app binds to `127.0.0.1` by default and answers 421 to an unknown Host. Login is by passphrase (scrypt hash, lockout after 5 tries). Every write needs an `X-M2L` header, which together with a `SameSite=Strict` cookie closes CSRF. The CSP allows no inline script.
+- The app never sends mail, moves money or starts a process. `tests/test_guards.py` checks the source for this.
+- The MCP server cannot write, because SQLite opens the file with `mode=ro` (see above).
+- No test can reach the network: the socket layer refuses everything but loopback. No test can touch a real keyring or real environment secrets.
 
 ## Known limitations
 
-- **Gmail OAuth in "Testing" mode** expires the refresh token after 7 days. Publish the consent screen ("In production", unverified, used only by you) to avoid that.
-- **Time zone:** business dates and job times are fixed to Europe/Berlin.
-- **One process per database:** the scheduler runs inside the web process.
-- **Unknown firms:** the rules know only the firms in `config/firms.yaml`. A mail from anyone else becomes a card that asks what it is.
+- In Gmail's "Testing" mode the OAuth refresh token expires after 7 days. Publish the consent screen ("In production", unverified, used only by you) to avoid that.
+- Business dates and job times are fixed to Europe/Berlin.
+- Run one process per database, because the scheduler runs inside the web process.
+- The rules know only the firms in `config/firms.yaml`. A mail from anyone else becomes a card that asks what it is.
 
 ## Glossary
 
@@ -269,14 +260,14 @@ requests.post("http://127.0.0.1:8000/api/hooks/mail", data=body, headers={
 
 ## What you'd change for another domain
 
-The engine is not specific to trading. The pieces that are:
+Most of the engine has nothing to do with trading. These parts do:
 
 - `config/firms.yaml`: who sends mail (`email_domains`, `match` words), their products and payment services.
 - `mail_to_ledger/mail/parsers/`: per-sender wording (fixed subjects, a login only in a link).
 - `inbox.py` and `register/chains.py`: what accepting a card does. Purchases and account chains are prop-firm concepts.
 - `books/ledger.py`: the categories (`challenge_fee`, `payout`, …).
 
-It is a working tool for one job, not a general framework.
+I built it for this one job and have not tried to make it a framework.
 
 ## Running it for real
 
@@ -336,10 +327,10 @@ docker compose run --rm app python -m mail_to_ledger set-passphrase
 docker compose up -d app
 ```
 
-- **User and filesystem:** the image runs as uid 10001 with a read-only root filesystem. Data lives in the `m2l-data` volume.
-- **Port:** compose publishes it on `127.0.0.1` only. Put a reverse proxy with HTTPS in front before anything else reaches it.
-- **Healthcheck:** `/healthz` says only whether the database answers. A failing ECB fetch does not make the container unhealthy.
-- **Demo:** `docker compose --profile demo up demo` runs it on port 8001.
+- The image runs as uid 10001 with a read-only root filesystem. Data lives in the `m2l-data` volume.
+- Compose publishes the port on `127.0.0.1` only. Put a reverse proxy with HTTPS in front before anything else reaches it.
+- `/healthz` says only whether the database answers, so a failing ECB fetch does not make the container unhealthy.
+- `docker compose --profile demo up demo` runs the demo on port 8001.
 
 ## Layout
 
@@ -374,13 +365,9 @@ docker compose up -d app
 
 CI (`.github/workflows/ci.yml`) runs on every push:
 
-- **Lint and secrets:** ruff, and gitleaks over the full history.
-- **Tests:** the test suite on Ubuntu (Python 3.12 and 3.14) and Windows (Python 3.14).
-- **Docker:**
-  - builds the image and waits for its healthcheck;
-  - checks that the API refuses requests without a login and that the container does not run as root;
-  - runs the demo and logs in with the printed passphrase;
-  - expects the 27 inbox cards.
+- ruff, and gitleaks over the full history;
+- the test suite on Ubuntu (Python 3.12 and 3.14) and Windows (Python 3.14);
+- a Docker job that builds the image, waits for its healthcheck, checks that the API refuses requests without a login and that the container does not run as root, then starts the demo, logs in with the printed passphrase and expects 27 inbox cards.
 
 ## License
 
